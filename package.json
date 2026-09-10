@@ -1,0 +1,15 @@
+{
+  "name": "reno-cart",
+  "version": "1.0.0",
+  "description": "RenoCart admin app (React) for WooCommerce.",
+  "license": "GPL-2.0-or-later",
+  "private": true,
+  "scripts": {
+    "start": "wp-scripts start assets/src/index.js --output-path=assets/build",
+    "build": "wp-scripts build assets/src/index.js --output-path=assets/build",
+    "lint:js": "wp-scripts lint-js"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^27.0.0"
+  }
+}

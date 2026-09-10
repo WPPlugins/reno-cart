@@ -1,0 +1,101 @@
+<?php
+/**
+ * Main plugin bootstrap: singleton + autoloader.
+ *
+ * @package RenoCart
+ */
+
+namespace RenoCart;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Core plugin class.
+ */
+final class Plugin {
+
+	/**
+	 * Singleton instance.
+	 *
+	 * @var Plugin|null
+	 */
+	private static $instance = null;
+
+	/**
+	 * Retrieve (and lazily create) the singleton instance.
+	 *
+	 * @return Plugin
+	 */
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+			self::$instance->boot();
+		}
+
+		return self::$instance;
+	}
+
+	/**
+	 * Register the autoloader. Constructor is private to enforce the singleton.
+	 */
+	private function __construct() {
+		spl_autoload_register( array( $this, 'autoload' ) );
+	}
+
+	/**
+	 * PSR-4-ish autoloader.
+	 *
+	 * Maps `RenoCart\Settings\Settings_Repository` to
+	 * `includes/settings/class-settings-repository.php`.
+	 *
+	 * @param string $class Fully-qualified class name.
+	 */
+	public function autoload( $class ) {
+		if ( 0 !== strpos( $class, __NAMESPACE__ . '\\' ) ) {
+			return;
+		}
+
+		$relative = substr( $class, strlen( __NAMESPACE__ . '\\' ) );
+		$parts    = explode( '\\', $relative );
+		$class_nm = array_pop( $parts );
+
+		$file = 'class-' . str_replace( '_', '-', strtolower( $class_nm ) ) . '.php';
+		$path = RENO_CART_DIR . 'includes/';
+
+		if ( $parts ) {
+			$path .= strtolower( implode( '/', $parts ) ) . '/';
+		}
+
+		$path .= $file;
+
+		if ( is_readable( $path ) ) {
+			require_once $path;
+		}
+	}
+
+	/**
+	 * Wire up plugin features.
+	 */
+	private function boot() {
+
+		// Catches updates applied by WordPress's own updater, which never
+		// fires register_activation_hook() the way a manual reactivation
+		// does.
+		if ( is_admin() ) {
+			Install::sync_current_version();
+		}
+
+		$settings = new Settings\Settings_Repository();
+
+		if ( is_admin() ) {
+			new Admin\Admin_Menu();
+		}
+
+		( new Rest\Rest_Controller( $settings ) )->register();
+
+		// Storefront rendering: drawer shell, triggers, and conditional asset loading.
+		new Frontend\Drawer_Renderer( $settings );
+		new Frontend\Triggers( $settings );
+		new Frontend\Assets( $settings );
+	}
+}
