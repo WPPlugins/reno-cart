@@ -2,10 +2,10 @@
 /**
  * Admin page renderer — the mount point for the React SPA.
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart\Admin;
+namespace ShapedPlugin\ShapedCart\Admin;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -22,14 +22,14 @@ class Admin_Page {
 			return;
 		}
 
-		$built = is_readable( RENO_CART_DIR . 'assets/build/index.js' );
+		$built = is_readable( SHAPED_CART_DIR . 'assets/build/index.js' );
 
-		echo '<div class="wrap reno-cart-wrap">';
-		echo '<div id="reno-cart-app"></div>';
+		echo '<div class="wrap shaped-cart-wrap">';
+		echo '<div id="shaped-cart-app"></div>';
 
 		if ( ! $built ) {
 			echo '<div class="notice notice-warning" style="margin-top:20px"><p>';
-			echo esc_html__( 'The RenoCart admin app has not been built yet. Run "npm install && npm run build" inside the plugin folder.', 'reno-cart' );
+			echo esc_html__( 'The ShapedCart admin app has not been built yet. Run "npm install && npm run build" inside the plugin folder.', 'reno-cart' );
 			echo '</p></div>';
 		}
 

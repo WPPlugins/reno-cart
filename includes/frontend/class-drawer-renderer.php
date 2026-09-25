@@ -4,18 +4,18 @@
  * load, so the drawer exists (and shows the real cart) before any JS runs —
  * no flash of an empty cart, no layout shift when it opens.
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart\Frontend;
+namespace ShapedPlugin\ShapedCart\Frontend;
 
-use RenoCart\Icons;
-use RenoCart\Settings\Settings_Repository;
+use ShapedPlugin\ShapedCart\Icons;
+use ShapedPlugin\ShapedCart\Settings\Settings_Repository;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Renders `.reno-cart` — the drawer markup — into the storefront footer.
+ * Renders `.shaped-cart` — the drawer markup — into the storefront footer.
  */
 class Drawer_Renderer {
 
@@ -98,24 +98,24 @@ class Drawer_Renderer {
 		}
 
 		$is_modal   = 'modal' === $settings['cartOpen'];
-		$side_class = $is_modal ? 'reno-cart--modal' : 'reno-cart--' . ( 'left' === $settings['cartSide'] ? 'left' : 'right' );
+		$side_class = $is_modal ? 'shaped-cart--modal' : 'shaped-cart--' . ( 'left' === $settings['cartSide'] ? 'left' : 'right' );
 		$auto_open  = ! empty( $settings['autoOpen'] ) && $this->added_to_cart;
 		$is_empty   = WC()->cart->is_empty();
 
 		?>
-		<div id="reno-cart" class="reno-cart <?php echo esc_attr( $side_class ); ?>" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="reno-cart-heading" <?php echo $auto_open ? 'data-reno-cart-auto-open="1"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
-			<div class="reno-cart__overlay" data-reno-cart-close="1"></div>
-			<div class="reno-cart__panel" role="document">
+		<div id="shaped-cart" class="shaped-cart <?php echo esc_attr( $side_class ); ?>" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="shaped-cart-heading" <?php echo $auto_open ? 'data-shaped-cart-auto-open="1"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
+			<div class="shaped-cart__overlay" data-shaped-cart-close="1"></div>
+			<div class="shaped-cart__panel" role="document">
 				<?php $this->render_header( $settings ); ?>
-				<div class="reno-cart__body reno-cart__body--items" <?php echo $is_empty ? 'hidden' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
+				<div class="shaped-cart__body shaped-cart__body--items" <?php echo $is_empty ? 'hidden' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
 					<?php $this->render_items( $settings ); ?>
 				</div>
-				<div class="reno-cart__body reno-cart__body--empty" <?php echo $is_empty ? '' : 'hidden'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
+				<div class="shaped-cart__body shaped-cart__body--empty" <?php echo $is_empty ? '' : 'hidden'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
 					<?php $this->render_empty( $settings ); ?>
 				</div>
 				<?php $this->render_footer( $settings, $is_empty ); ?>
 			</div>
-			<div class="reno-cart__live" aria-live="polite" role="status"></div>
+			<div class="shaped-cart__live" aria-live="polite" role="status"></div>
 		</div>
 		<?php
 	}
@@ -128,17 +128,17 @@ class Drawer_Renderer {
 	private function render_header( array $s ) {
 		$count = WC()->cart->get_cart_contents_count();
 		?>
-		<header class="reno-cart__header">
-			<h2 id="reno-cart-heading" class="reno-cart__heading">
+		<header class="shaped-cart__header">
+			<h2 id="shaped-cart-heading" class="shaped-cart__heading">
 				<?php if ( ! empty( $s['hdrShowIcon'] ) ) : ?>
-					<?php echo Icons::svg( $s['hdrIconKey'], 'reno-cart__heading-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() sanitizes its return value via wp_kses() before returning. ?>
+					<?php echo Icons::svg( $s['hdrIconKey'], 'shaped-cart__heading-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() sanitizes its return value via wp_kses() before returning. ?>
 				<?php endif; ?>
 				<span><?php echo esc_html( $s['hdrTitle'] ); ?></span>
 				<?php if ( ! empty( $s['hdrShowCount'] ) ) : ?>
-					<span class="reno-cart__count">(<span data-reno-cart-count><?php echo esc_html( (string) $count ); ?></span>)</span>
+					<span class="shaped-cart__count">(<span data-shaped-cart-count><?php echo esc_html( (string) $count ); ?></span>)</span>
 				<?php endif; ?>
 			</h2>
-			<div class="reno-cart__close" role="button" tabindex="0" data-reno-cart-close="1" aria-label="<?php esc_attr_e( 'Close cart', 'reno-cart' ); ?>">
+			<div class="shaped-cart__close" role="button" tabindex="0" data-shaped-cart-close="1" aria-label="<?php esc_attr_e( 'Close cart', 'reno-cart' ); ?>">
 				<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg>
 			</div>
 		</header>
@@ -155,7 +155,7 @@ class Drawer_Renderer {
 			return;
 		}
 
-		echo '<ul class="reno-cart__items">';
+		echo '<ul class="shaped-cart__items">';
 		foreach ( WC()->cart->get_cart() as $cart_item_key => $cart_item ) {
 			$this->render_item( $s, $cart_item_key, $cart_item );
 		}
@@ -180,36 +180,43 @@ class Drawer_Renderer {
 		$image_html = $product->get_image( 'thumbnail' );
 
 		printf(
-			'<li class="reno-cart__item" data-reno-cart-key="%s">',
+			'<li class="shaped-cart__item" data-shaped-cart-key="%s">',
 			esc_attr( $cart_item_key )
 		);
 
-		echo '<div class="reno-cart__item-media">';
+		echo '<div class="shaped-cart__item-media">';
 		if ( $permalink ) {
 			printf( '<a href="%s">%s</a>', esc_url( $permalink ), wp_kses( $image_html, self::html_allowlist() ) );
 		} else {
 			echo wp_kses( $image_html, self::html_allowlist() );
 		}
 		printf(
-			'<button type="button" class="reno-cart__item-remove" data-reno-cart-remove aria-label="%s"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 1.5 8.5 8.5M8.5 1.5 1.5 8.5"></path></svg></button>',
+			'<button type="button" class="shaped-cart__item-remove" data-shaped-cart-remove aria-label="%s"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 1.5 8.5 8.5M8.5 1.5 1.5 8.5"></path></svg></button>',
 			esc_attr__( 'Remove item', 'reno-cart' )
 		);
 		echo '</div>';
 
-		echo '<div class="reno-cart__item-body">';
+		echo '<div class="shaped-cart__item-body">';
 
 		$title = $product->is_type( 'variation' ) ? get_the_title( $product->get_parent_id() ) : $product->get_name();
 
 		if ( $permalink ) {
-			printf( '<a class="reno-cart__item-title" href="%s">%s</a>', esc_url( $permalink ), esc_html( $title ) );
+			printf( '<a class="shaped-cart__item-title" href="%s">%s</a>', esc_url( $permalink ), esc_html( $title ) );
 		} else {
-			printf( '<span class="reno-cart__item-title">%s</span>', esc_html( $title ) );
+			printf( '<span class="shaped-cart__item-title">%s</span>', esc_html( $title ) );
 		}
 
 		if ( ! empty( $s['prodShowVariation'] ) && ! empty( $cart_item['variation'] ) ) {
 			$meta = $this->format_variation_attributes( $cart_item );
 			if ( '' !== $meta ) {
-				echo wp_kses( '<div class="reno-cart__item-meta">' . $meta . '</div>', self::html_allowlist() );
+				echo wp_kses( '<div class="shaped-cart__item-meta">' . $meta . '</div>', self::html_allowlist() );
+			}
+		}
+
+		if ( ! empty( $s['prodShowItemData'] ) ) {
+			$item_data = $this->format_item_data( $cart_item );
+			if ( '' !== $item_data ) {
+				echo wp_kses( '<div class="shaped-cart__item-data">' . $item_data . '</div>', self::item_data_allowlist() );
 			}
 		}
 
@@ -269,6 +276,95 @@ class Drawer_Renderer {
 	}
 
 	/**
+	 * Format a cart item's custom data (personalisations, gift messages,
+	 * product add-ons) as one "Key: Value" row per entry.
+	 *
+	 * Mirrors the Store API's `item_data` field (CartItemSchema::get_item_data())
+	 * so the server render matches what drawer.js renders after a cart
+	 * update: the `woocommerce_get_item_data` filter starts from an empty
+	 * array, so variation attributes are never included here (they're
+	 * handled by format_variation_attributes()). Entries flagged `hidden`
+	 * (or the blocks-only `__experimental_woocommerce_blocks_hidden`) and
+	 * entries with non-scalar values are skipped; `key` falls back to
+	 * `name` and `display` falls back to `value`, as in WooCommerce core.
+	 *
+	 * @param array $cart_item Cart item data.
+	 * @return string
+	 */
+	private function format_item_data( array $cart_item ) {
+		$item_data = Item_Data_Context::run(
+			function () use ( $cart_item ) {
+				return apply_filters( 'woocommerce_get_item_data', array(), $cart_item );
+			}
+		);
+		if ( ! is_array( $item_data ) ) {
+			return '';
+		}
+
+		$allowed = self::item_data_allowlist();
+		$rows    = array();
+
+		foreach ( $item_data as $data ) {
+			if ( ! is_array( $data ) || ! empty( $data['hidden'] ) || ! empty( $data['__experimental_woocommerce_blocks_hidden'] ) ) {
+				continue;
+			}
+
+			foreach ( $data as $data_value ) {
+				if ( ! is_scalar( $data_value ) ) {
+					continue 2;
+				}
+			}
+
+			$key     = ! empty( $data['key'] ) ? (string) $data['key'] : ( isset( $data['name'] ) ? (string) $data['name'] : '' );
+			$display = ! empty( $data['display'] ) ? (string) $data['display'] : ( isset( $data['value'] ) ? (string) $data['value'] : '' );
+
+			if ( '' === trim( wp_strip_all_tags( $display ) ) ) {
+				continue;
+			}
+
+			$row = '<div class="shaped-cart__item-data-row">';
+			if ( '' !== $key ) {
+				$row .= '<span class="shaped-cart__item-data-key">' . wp_kses( $key, $allowed ) . ':</span> ';
+			}
+			$row .= '<span class="shaped-cart__item-data-value">' . wp_kses( $display, $allowed ) . '</span>';
+			$row .= '</div>';
+
+			$rows[] = $row;
+		}
+
+		return implode( '', $rows );
+	}
+
+	/**
+	 * Tags/attributes allowed in cart item data output.
+	 *
+	 * The same set the WooCommerce Cart/Mini-Cart blocks sanitize item data
+	 * down to (ProductDetails component), so a link or bold text added by an
+	 * add-on plugin renders the same here as in the blocks, plus `div` for
+	 * ShapedCart's own row wrappers.
+	 *
+	 * @return array
+	 */
+	private static function item_data_allowlist() {
+		$attrs = array(
+			'target'   => true,
+			'href'     => true,
+			'rel'      => true,
+			'name'     => true,
+			'download' => true,
+			'class'    => true,
+			'title'    => true,
+		);
+
+		$allowed = array( 'div' => array( 'class' => true ) );
+		foreach ( array( 'a', 'b', 'em', 'i', 'strong', 'br', 'abbr', 'span' ) as $tag ) {
+			$allowed[ $tag ] = $attrs;
+		}
+
+		return $allowed;
+	}
+
+	/**
 	 * Price + savings row for one item.
 	 *
 	 * @param array       $s        Effective settings.
@@ -276,15 +372,15 @@ class Drawer_Renderer {
 	 * @param int         $quantity Line quantity.
 	 */
 	private function render_item_price( array $s, \WC_Product $product, $quantity ) {
-		echo '<div class="reno-cart__item-price">';
-		echo '<div class="reno-cart__item-price-row">';
+		echo '<div class="shaped-cart__item-price">';
+		echo '<div class="shaped-cart__item-price-row">';
 
 		if ( ! empty( $s['showRegular'] ) && $product->is_on_sale() && '' !== $product->get_regular_price() ) {
 			$regular_line = wc_get_price_to_display( $product, array( 'qty' => $quantity, 'price' => $product->get_regular_price() ) );
-			echo wp_kses( '<span class="reno-cart__item-price-regular">' . wc_price( $regular_line ) . '</span>', self::html_allowlist() );
+			echo wp_kses( '<span class="shaped-cart__item-price-regular">' . wc_price( $regular_line ) . '</span>', self::html_allowlist() );
 		}
 
-		echo wp_kses( '<span class="reno-cart__item-price-current">' . WC()->cart->get_product_subtotal( $product, $quantity ) . '</span>', self::html_allowlist() );
+		echo wp_kses( '<span class="shaped-cart__item-price-current">' . WC()->cart->get_product_subtotal( $product, $quantity ) . '</span>', self::html_allowlist() );
 
 		echo '</div>';
 
@@ -300,7 +396,7 @@ class Drawer_Renderer {
 					array( $percentage . '%', $amount ),
 					$s['savingsText']
 				);
-				echo '<span class="reno-cart__item-savings">' . esc_html( $text ) . '</span>';
+				echo '<span class="shaped-cart__item-savings">' . esc_html( $text ) . '</span>';
 			}
 		}
 
@@ -325,7 +421,7 @@ class Drawer_Renderer {
 		}
 
 		$text = str_replace( '{qty}', (string) $stock, $s['stockText'] );
-		echo '<div class="reno-cart__item-stock">' . esc_html( $text ) . '</div>';
+		echo '<div class="shaped-cart__item-stock">' . esc_html( $text ) . '</div>';
 	}
 
 	/**
@@ -336,11 +432,11 @@ class Drawer_Renderer {
 	 */
 	private function render_item_controls( $quantity ) {
 		?>
-		<div class="reno-cart__item-controls">
-			<div class="reno-cart__qty" role="group" aria-label="<?php esc_attr_e( 'Quantity', 'reno-cart' ); ?>">
-				<button type="button" class="reno-cart__qty-btn" data-reno-cart-qty-decrease aria-label="<?php esc_attr_e( 'Decrease quantity', 'reno-cart' ); ?>" <?php disabled( $quantity <= 1 ); ?>>&minus;</button>
-				<input type="number" inputmode="numeric" min="1" class="reno-cart__qty-input" value="<?php echo esc_attr( (string) $quantity ); ?>" aria-label="<?php esc_attr_e( 'Quantity', 'reno-cart' ); ?>">
-				<button type="button" class="reno-cart__qty-btn" data-reno-cart-qty-increase aria-label="<?php esc_attr_e( 'Increase quantity', 'reno-cart' ); ?>">+</button>
+		<div class="shaped-cart__item-controls">
+			<div class="shaped-cart__qty" role="group" aria-label="<?php esc_attr_e( 'Quantity', 'reno-cart' ); ?>">
+				<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-decrease aria-label="<?php esc_attr_e( 'Decrease quantity', 'reno-cart' ); ?>" <?php disabled( $quantity <= 1 ); ?>>&minus;</button>
+				<input type="number" inputmode="numeric" min="1" class="shaped-cart__qty-input" value="<?php echo esc_attr( (string) $quantity ); ?>" aria-label="<?php esc_attr_e( 'Quantity', 'reno-cart' ); ?>">
+				<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-increase aria-label="<?php esc_attr_e( 'Increase quantity', 'reno-cart' ); ?>">+</button>
 			</div>
 		</div>
 		<?php
@@ -353,13 +449,13 @@ class Drawer_Renderer {
 	 */
 	private function render_empty( array $s ) {
 		?>
-		<div class="reno-cart__empty">
-			<span class="reno-cart__empty-icon">
-				<?php echo Icons::svg( $s['hdrIconKey'], 'reno-cart__empty-icon-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() sanitizes its return value via wp_kses() before returning. ?>
+		<div class="shaped-cart__empty">
+			<span class="shaped-cart__empty-icon">
+				<?php echo Icons::svg( $s['hdrIconKey'], 'shaped-cart__empty-icon-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() sanitizes its return value via wp_kses() before returning. ?>
 			</span>
 			<h3><?php echo esc_html( $s['emptyHeading'] ); ?></h3>
 			<p><?php echo esc_html( $s['emptyMessage'] ); ?></p>
-			<a class="reno-cart__empty-button" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">
+			<a class="shaped-cart__empty-button" href="<?php echo esc_url( wc_get_page_permalink( 'shop' ) ); ?>">
 				<?php echo esc_html( $s['emptyButton'] ); ?>
 			</a>
 		</div>
@@ -375,33 +471,33 @@ class Drawer_Renderer {
 	 */
 	private function render_footer( array $s, $is_empty ) {
 		?>
-		<footer class="reno-cart__footer" <?php echo $is_empty ? 'hidden' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
+		<footer class="shaped-cart__footer" <?php echo $is_empty ? 'hidden' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
 			<?php if ( ! empty( $s['couponEnable'] ) ) : $this->render_coupon( $s ); endif; ?>
 
 			<?php if ( ! empty( $s['showSubtotal'] ) ) : ?>
-				<div class="reno-cart__row reno-cart__row--subtotal">
+				<div class="shaped-cart__row shaped-cart__row--subtotal">
 					<span><?php echo esc_html( $s['subtotalLabel'] ); ?></span>
-					<span data-reno-cart-subtotal><?php echo wp_kses( WC()->cart->get_cart_subtotal(), self::html_allowlist() ); ?></span>
+					<span data-shaped-cart-subtotal><?php echo wp_kses( WC()->cart->get_cart_subtotal(), self::html_allowlist() ); ?></span>
 				</div>
 			<?php endif; ?>
 
 			<?php foreach ( WC()->cart->get_coupons() as $code => $coupon ) : ?>
-				<div class="reno-cart__row reno-cart__row--discount">
-					<div class="reno-cart__coupon-chip-wrap">
-						<span class="reno-cart__coupon-static-label"><?php esc_html_e( 'Coupon', 'reno-cart' ); ?></span>
-						<span class="reno-cart__coupon-chip">
+				<div class="shaped-cart__row shaped-cart__row--discount">
+					<div class="shaped-cart__coupon-chip-wrap">
+						<span class="shaped-cart__coupon-static-label"><?php esc_html_e( 'Coupon', 'reno-cart' ); ?></span>
+						<span class="shaped-cart__coupon-chip">
 							<span><?php echo esc_html( wc_format_coupon_code( $code ) ); ?></span>
-							<button type="button" class="reno-cart__coupon-remove" data-reno-cart-remove-coupon="<?php echo esc_attr( $code ); ?>" aria-label="<?php esc_attr_e( 'Remove coupon', 'reno-cart' ); ?>">&times;</button>
+							<button type="button" class="shaped-cart__coupon-remove" data-shaped-cart-remove-coupon="<?php echo esc_attr( $code ); ?>" aria-label="<?php esc_attr_e( 'Remove coupon', 'reno-cart' ); ?>">&times;</button>
 						</span>
 					</div>
-					<span class="reno-cart__discount-amount">&minus; <?php echo wp_kses( wc_price( WC()->cart->get_coupon_discount_amount( $code ) ), self::html_allowlist() ); ?></span>
+					<span class="shaped-cart__discount-amount">&minus; <?php echo wp_kses( wc_price( WC()->cart->get_coupon_discount_amount( $code ) ), self::html_allowlist() ); ?></span>
 				</div>
 			<?php endforeach; ?>
 
 			<?php if ( ! empty( $s['showShipping'] ) && WC()->cart->show_shipping() ) : ?>
-				<div class="reno-cart__row reno-cart__row--shipping">
+				<div class="shaped-cart__row shaped-cart__row--shipping">
 					<span><?php echo esc_html( $s['shippingLabel'] ); ?></span>
-					<span data-reno-cart-shipping><?php echo wp_kses( WC()->cart->get_cart_shipping_total(), self::html_allowlist() ); ?></span>
+					<span data-shaped-cart-shipping><?php echo wp_kses( WC()->cart->get_cart_shipping_total(), self::html_allowlist() ); ?></span>
 				</div>
 			<?php endif; ?>
 
@@ -410,19 +506,19 @@ class Drawer_Renderer {
 				$total_discount     = (float) WC()->cart->get_discount_total() + (float) WC()->cart->get_discount_tax();
 				$show_total_regular = 'regularSale' === $s['totalStyle'] && $total_discount > 0;
 				?>
-				<div class="reno-cart__row reno-cart__row--total">
+				<div class="shaped-cart__row shaped-cart__row--total">
 					<span><?php echo esc_html( $s['totalLabel'] ); ?></span>
-					<span class="reno-cart__row-price">
+					<span class="shaped-cart__row-price">
 						<?php if ( $show_total_regular ) : ?>
-							<span class="reno-cart__item-price-regular" data-reno-cart-total-regular><?php echo wp_kses( wc_price( (float) WC()->cart->get_total( 'edit' ) + $total_discount ), self::html_allowlist() ); ?></span>
+							<span class="shaped-cart__item-price-regular" data-shaped-cart-total-regular><?php echo wp_kses( wc_price( (float) WC()->cart->get_total( 'edit' ) + $total_discount ), self::html_allowlist() ); ?></span>
 						<?php endif; ?>
-						<span class="reno-cart__item-price-current" data-reno-cart-grand-total><?php echo wp_kses( WC()->cart->get_total(), self::html_allowlist() ); ?></span>
+						<span class="shaped-cart__item-price-current" data-shaped-cart-grand-total><?php echo wp_kses( WC()->cart->get_total(), self::html_allowlist() ); ?></span>
 					</span>
 				</div>
 			<?php endif; ?>
 
 			<?php if ( '' !== $s['sumNote'] ) : ?>
-				<p class="reno-cart__note"><?php echo esc_html( $s['sumNote'] ); ?></p>
+				<p class="shaped-cart__note"><?php echo esc_html( $s['sumNote'] ); ?></p>
 			<?php endif; ?>
 
 			<?php $this->render_checkout_actions( $s ); ?>
@@ -438,23 +534,23 @@ class Drawer_Renderer {
 	private function render_coupon( array $s ) {
 		$expanded = 'expanded' === $s['couponState'];
 		?>
-		<div class="reno-cart__coupon <?php echo $expanded ? 'is-expanded' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>">
-			<div class="reno-cart__coupon-toggle" data-reno-cart-coupon-toggle role="button" tabindex="0" aria-expanded="<?php echo $expanded ? 'true' : 'false'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>">
+		<div class="shaped-cart__coupon <?php echo $expanded ? 'is-expanded' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>">
+			<div class="shaped-cart__coupon-toggle" data-shaped-cart-coupon-toggle role="button" tabindex="0" aria-expanded="<?php echo $expanded ? 'true' : 'false'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>">
 				<span><?php echo esc_html( $s['couponLabel'] ); ?></span>
-				<span class="reno-cart__coupon-caret" aria-hidden="true">
+				<span class="shaped-cart__coupon-caret" aria-hidden="true">
 					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
 				</span>
 			</div>
-			<div class="reno-cart__coupon-body">
-				<div class="reno-cart__coupon-form">
-					<label class="screen-reader-text" for="reno-cart-coupon-code"><?php echo esc_html( $s['couponLabel'] ); ?></label>
-					<input type="text" id="reno-cart-coupon-code" class="reno-cart__coupon-input" placeholder="<?php echo esc_attr( $s['couponPlaceholder'] ); ?>" autocomplete="off">
-					<button type="button" class="reno-cart__coupon-apply" data-reno-cart-apply-coupon>
+			<div class="shaped-cart__coupon-body">
+				<div class="shaped-cart__coupon-form">
+					<label class="screen-reader-text" for="shaped-cart-coupon-code"><?php echo esc_html( $s['couponLabel'] ); ?></label>
+					<input type="text" id="shaped-cart-coupon-code" class="shaped-cart__coupon-input" placeholder="<?php echo esc_attr( $s['couponPlaceholder'] ); ?>" autocomplete="off">
+					<button type="button" class="shaped-cart__coupon-apply" data-shaped-cart-apply-coupon>
 						<?php echo esc_html( $s['couponButton'] ); ?>
 					</button>
 				</div>
 			</div>
-			<p class="reno-cart__coupon-error" data-reno-cart-coupon-error hidden></p>
+			<p class="shaped-cart__coupon-error" data-shaped-cart-coupon-error hidden></p>
 		</div>
 		<?php
 	}
@@ -466,19 +562,19 @@ class Drawer_Renderer {
 	 */
 	private function render_checkout_actions( array $s ) {
 		?>
-		<div class="reno-cart__actions">
-			<a class="reno-cart__checkout-btn" href="<?php echo esc_url( wc_get_checkout_url() ); ?>">
+		<div class="shaped-cart__actions">
+			<a class="shaped-cart__checkout-btn" href="<?php echo esc_url( wc_get_checkout_url() ); ?>">
 				<?php echo esc_html( $s['checkoutLabel'] ); ?>
 				<?php if ( ! empty( $s['checkoutTotal'] ) ) : ?>
-					&middot; <span data-reno-cart-checkout-total><?php echo wp_kses( WC()->cart->get_total(), self::html_allowlist() ); ?></span>
+					&middot; <span data-shaped-cart-checkout-total><?php echo wp_kses( WC()->cart->get_total(), self::html_allowlist() ); ?></span>
 				<?php endif; ?>
 			</a>
-			<div class="reno-cart__secondary-actions">
+			<div class="shaped-cart__secondary-actions">
 				<?php if ( ! empty( $s['continueShopping'] ) ) : ?>
 					<?php echo wp_kses( $this->continue_shopping_markup( $s ), self::html_allowlist() ); ?>
 				<?php endif; ?>
 				<?php if ( ! empty( $s['viewCartLink'] ) ) : ?>
-					<a class="reno-cart__view-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>">
+					<a class="shaped-cart__view-cart" href="<?php echo esc_url( wc_get_cart_url() ); ?>">
 						<?php echo esc_html( $s['viewCartLabel'] ); ?>
 					</a>
 				<?php endif; ?>
@@ -498,13 +594,13 @@ class Drawer_Renderer {
 		$label = esc_html( $s['continueLabel'] );
 
 		if ( 'close' === $s['continueBehaviour'] ) {
-			return '<a href="#" class="reno-cart__continue" data-reno-cart-close="1">' . $label . '</a>';
+			return '<a href="#" class="shaped-cart__continue" data-shaped-cart-close="1">' . $label . '</a>';
 		}
 
 		$url = 'url' === $s['continueBehaviour'] && '' !== $s['continueUrl']
 			? $s['continueUrl']
 			: wc_get_page_permalink( 'shop' );
 
-		return '<a class="reno-cart__continue" href="' . esc_url( $url ) . '">' . $label . '</a>';
+		return '<a class="shaped-cart__continue" href="' . esc_url( $url ) . '">' . $label . '</a>';
 	}
 }

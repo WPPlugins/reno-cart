@@ -41,7 +41,7 @@ function DrawerCard( { values: v, set, icons } ) {
 			<CardTabs tab={ tab } setTab={ setTab } />
 
 			{ 'general' === tab && (
-				<div className="reno-cart-card__rows">
+				<div className="shaped-cart-card__rows">
 					<SectionHead title={ __( 'Basic Settings', 'reno-cart' ) } />
 					<Select
 						label={ __( 'Opening', 'reno-cart' ) }
@@ -80,6 +80,12 @@ function DrawerCard( { values: v, set, icons } ) {
 							onChange={ ( val ) => set( 'savingsText', val ) }
 						/>
 					) }
+					<Toggle
+						label={ __( 'Show custom details', 'reno-cart' ) }
+						help={ __( 'Shows extra details added to a cart item, like a personalised name or gift message from a product add-on plugin.', 'reno-cart' ) }
+						checked={ v.prodShowItemData }
+						onChange={ ( val ) => set( 'prodShowItemData', val ) }
+					/>
 					<Toggle
 						label={ __( 'Show low stock badge', 'reno-cart' ) }
 						help={ __( 'Adds a badge to items running low, for products that track stock.', 'reno-cart' ) }
@@ -208,7 +214,7 @@ function DrawerCard( { values: v, set, icons } ) {
 			) }
 
 			{ 'style' === tab && (
-				<div className="reno-cart-card__rows">
+				<div className="shaped-cart-card__rows">
 					<SectionHead title={ __( 'Layout', 'reno-cart' ) } />
 					<ResponsiveNumberField
 						label={ __( 'Cart Width', 'reno-cart' ) }
@@ -276,7 +282,7 @@ function BubbleCard( { values: v, set, icons, pages, devices } ) {
 	return (
 		<Card title={ __( 'Floating Cart', 'reno-cart' ) } hasToggle on={ v.bubbleEnable } onToggle={ () => set( 'bubbleEnable', ! v.bubbleEnable ) }>
 			<CardTabs tab={ tab } setTab={ setTab } />
-			<div className="reno-cart-card__rows">
+			<div className="shaped-cart-card__rows">
 				{ 'general' === tab && (
 					<>
 						<Select
@@ -347,7 +353,7 @@ function MenuCard( { values: v, set, icons, pages, menus, notify } ) {
 	return (
 		<Card title={ __( 'Menu Cart', 'reno-cart' ) } hasToggle on={ v.menuEnable } onToggle={ () => set( 'menuEnable', ! v.menuEnable ) }>
 			<CardTabs tab={ tab } setTab={ setTab } />
-			<div className="reno-cart-card__rows">
+			<div className="shaped-cart-card__rows">
 				{ 'general' === tab && (
 					<>
 						<Toggle label={ __( 'Show count badge', 'reno-cart' ) } checked={ v.menuShowCount } onChange={ ( val ) => set( 'menuShowCount', val ) } />
@@ -365,7 +371,7 @@ function MenuCard( { values: v, set, icons, pages, menus, notify } ) {
 							onChange={ ( val ) => set( 'menuAddTo', val ) }
 							options={ menuOptions }
 						/>
-						<CodeRow label={ __( 'Shortcode', 'reno-cart' ) } help={ __( 'Paste this anywhere you want the cart icon to appear.', 'reno-cart' ) } value="[reno_menu_cart]" notify={ notify } />
+						<CodeRow label={ __( 'Shortcode', 'reno-cart' ) } help={ __( 'Paste this anywhere you want the cart icon to appear.', 'reno-cart' ) } value="[shaped_cart_menu]" notify={ notify } />
 					</>
 				) }
 				{ 'style' === tab && (
@@ -390,18 +396,18 @@ export default function SideCartScreen( { values, set, icons, pages, devices, me
 
 	return (
 		<>
-			<div className="reno-cart-steps">
+			<div className="shaped-cart-steps">
 				{ steps.map( ( [ id, label ], i ) => (
 					<div key={ id } style={ { display: 'flex', alignItems: 'center' } }>
 						<button
 							type="button"
-							className={ 'reno-cart-steps__btn' + ( cartStep === id ? ' is-active' : '' ) }
+							className={ 'shaped-cart-steps__btn' + ( cartStep === id ? ' is-active' : '' ) }
 							onClick={ () => setCartStep( id ) }
 						>
-							<span className="reno-cart-steps__num">{ i + 1 }</span>
+							<span className="shaped-cart-steps__num">{ i + 1 }</span>
 							{ label }
 						</button>
-						{ i < steps.length - 1 && <span className="reno-cart-steps__line" /> }
+						{ i < steps.length - 1 && <span className="shaped-cart-steps__line" /> }
 					</div>
 				) ) }
 			</div>

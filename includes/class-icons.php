@@ -3,10 +3,10 @@
  * Shared cart icon registry used by both the admin icon picker and the
  * storefront trigger renderers, so both sides always draw the same shape.
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart;
+namespace ShapedPlugin\ShapedCart;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -23,7 +23,7 @@ class Icons {
 	 */
 	public static function labels() {
 		return array(
-			'reno'          => __( 'Cart', 'reno-cart' ),
+			'shaped'        => __( 'Cart', 'reno-cart' ),
 			'cart'          => __( 'Cart (fine line)', 'reno-cart' ),
 			'cart_slim'     => __( 'Cart (slim)', 'reno-cart' ),
 			'cart_plus'     => __( 'Cart with plus', 'reno-cart' ),
@@ -41,7 +41,7 @@ class Icons {
 	 */
 	private static function viewboxes() {
 		return array(
-			'reno'          => '0 0 509.3 509.3',
+			'shaped'        => '0 0 509.3 509.3',
 			'cart'          => '0 0 24 24',
 			'cart_slim'     => '0 0 28 28',
 			'cart_plus'     => '0 0 48 48',
@@ -59,7 +59,7 @@ class Icons {
 	 */
 	private static function paths() {
 		return array(
-			'reno'          => array(
+			'shaped'        => array(
 				'M248.005 418.001c0 30.944-25.085 56.029-56.029 56.029s-56.029-25.085-56.029-56.029c0-20.645 11.166-38.683 27.789-48.402q-.453-1.201-71.848-292.845a7.64 7.64 0 0 0-6.725-5.796l-67.336-.032C7.982 70.925 0 62.944 0 53.098c0-9.518 7.458-17.293 16.849-17.801l67.616-.026c19.501 0 36.534 13.025 41.717 31.71l8.816 36.014 356.474.003c9.846 0 17.827 7.982 17.827 17.827q0 1.063-.705 5.575l-44.447 178.267c-2.119 8.499-10.011 14.039-18.454 13.48l-258.135.065 9.263 37.915a7.64 7.64 0 0 0 6.725 5.796l207.451.048c30.944 0 56.029 25.085 56.029 56.029 0 29.001-22.033 52.855-50.273 55.737a57 57 0 0 1-5.756.292c-30.944 0-56.029-25.085-56.029-56.029a55.9 55.9 0 0 1 3.825-20.389H244.179a55.9 55.9 0 0 1 3.826 20.39m162.994-20.375c-11.252 0-20.374 9.122-20.374 20.374s9.122 20.374 20.374 20.374 20.374-9.122 20.374-20.374-9.122-20.374-20.374-20.374m-219.024 0c-11.252 0-20.374 9.122-20.374 20.374s9.122 20.374 20.374 20.374 20.374-9.122 20.374-20.374c.001-11.252-9.121-20.374-20.374-20.374M468.79 138.649H143.709l35.146 143.919 254.057-.01z',
 			),
 			'cart'          => array(

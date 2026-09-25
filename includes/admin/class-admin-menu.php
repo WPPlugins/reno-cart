@@ -2,20 +2,20 @@
 /**
  * Admin menu registration and React app asset loading.
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart\Admin;
+namespace ShapedPlugin\ShapedCart\Admin;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers the RenoCart admin menu (a single React SPA page) and enqueues
+ * Registers the ShapedCart admin menu (a single React SPA page) and enqueues
  * the built app assets, scoped to this screen only.
  */
 class Admin_Menu {
 
-	const MENU_SLUG  = 'reno-cart';
+	const MENU_SLUG  = 'shaped-cart';
 	const CAPABILITY = 'manage_woocommerce';
 
 	/**
@@ -40,7 +40,7 @@ class Admin_Menu {
 
 		add_action( 'admin_menu', array( $this, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
-		add_filter( 'plugin_action_links_' . plugin_basename( RENO_CART_FILE ), array( $this, 'add_settings_link' ) );
+		add_filter( 'plugin_action_links_' . plugin_basename( SHAPED_CART_FILE ), array( $this, 'add_settings_link' ) );
 	}
 
 	/**
@@ -67,8 +67,8 @@ class Admin_Menu {
 	 */
 	public function register_menu() {
 		$this->hook = add_menu_page(
-			__( 'RenoCart', 'reno-cart' ),
-			__( 'RenoCart', 'reno-cart' ),
+			__( 'ShapedCart', 'reno-cart' ),
+			__( 'ShapedCart', 'reno-cart' ),
 			self::CAPABILITY,
 			self::MENU_SLUG,
 			array( $this->page, 'render' ),
@@ -104,9 +104,9 @@ class Admin_Menu {
 			return;
 		}
 
-		$asset_file = RENO_CART_DIR . 'assets/build/index.asset.php';
+		$asset_file = SHAPED_CART_DIR . 'assets/build/index.asset.php';
 		$deps       = array( 'wp-element', 'wp-components', 'wp-api-fetch', 'wp-i18n' );
-		$version    = RENO_CART_VERSION;
+		$version    = SHAPED_CART_VERSION;
 
 		if ( is_readable( $asset_file ) ) {
 			$asset   = require $asset_file;
@@ -115,36 +115,36 @@ class Admin_Menu {
 		}
 
 		wp_enqueue_script(
-			'reno-cart-admin',
-			RENO_CART_URL . 'assets/build/index.js',
+			'shaped-cart-admin',
+			SHAPED_CART_URL . 'assets/build/index.js',
 			$deps,
 			$version,
 			true
 		);
 
 		wp_enqueue_style( 'wp-components' );
-		if ( is_readable( RENO_CART_DIR . 'assets/build/style-index.css' ) ) {
+		if ( is_readable( SHAPED_CART_DIR . 'assets/build/style-index.css' ) ) {
 			wp_enqueue_style(
-				'reno-cart-admin',
-				RENO_CART_URL . 'assets/build/style-index.css',
+				'shaped-cart-admin',
+				SHAPED_CART_URL . 'assets/build/style-index.css',
 				array( 'wp-components' ),
 				$version
 			);
 		}
 
 		wp_localize_script(
-			'reno-cart-admin',
-			'renoCartAdmin',
+			'shaped-cart-admin',
+			'shapedCartAdmin',
 			array(
-				'restRoot'  => esc_url_raw( rest_url( 'reno-cart/v1/' ) ),
+				'restRoot'  => esc_url_raw( rest_url( 'shaped-cart/v1/' ) ),
 				'nonce'     => wp_create_nonce( 'wp_rest' ),
 				'adminUrl'  => esc_url_raw( admin_url( 'admin.php?page=' . self::MENU_SLUG ) ),
 				'currency'  => get_woocommerce_currency_symbol(),
-				'version'   => RENO_CART_VERSION,
-				'pluginUrl' => esc_url_raw( RENO_CART_URL ),
+				'version'   => SHAPED_CART_VERSION,
+				'pluginUrl' => esc_url_raw( SHAPED_CART_URL ),
 			)
 		);
 
-		wp_set_script_translations( 'reno-cart-admin', 'reno-cart' );
+		wp_set_script_translations( 'shaped-cart-admin', 'reno-cart' );
 	}
 }

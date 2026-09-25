@@ -8,8 +8,22 @@ import { __ } from '@wordpress/i18n';
 import { parseDimension, formatDimension } from '../utils';
 
 const SAMPLE_ITEMS = [
-	{ id: 'beanie', name: 'Merino Wool Beanie', variation: 'Color: Charcoal / Size: M', unit: 24, reg: 28, pct: '15%', stock: null, disc: true, initQty: 2 },
-	{ id: 'socks', name: 'Trail Running Socks', variation: '', unit: 30, reg: 0, pct: '', stock: 3, disc: false, initQty: 1 },
+	{
+		id: 'beanie',
+		name: 'Merino Wool Beanie',
+		variation: 'Color: Charcoal / Size: M',
+		itemData: [
+			{ key: 'Recipient name', value: 'Jacob' },
+			{ key: 'Gift message', value: 'Happy birthday Jacob! Stay warm on those winter hikes.' },
+		],
+		unit: 24,
+		reg: 28,
+		pct: '15%',
+		stock: null,
+		disc: true,
+		initQty: 2,
+	},
+	{ id: 'socks', name: 'Trail Running Socks', variation: '', itemData: [ { key: 'Name', value: 'Emily' } ], unit: 30, reg: 0, pct: '', stock: 3, disc: false, initQty: 1 },
 ];
 const SAMPLE_SHIPPING = 12;
 
@@ -64,26 +78,26 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 	const isEmpty = empty || 0 === items.length;
 
 	return (
-		<div className="reno-cart-pv-frame" style={ frameStyle }>
-			<div className="reno-cart-pv-head" style={ { borderBottom: '1px solid ' + s.cartBorder } }>
-				<span className="reno-cart-pv-heading">
-					{ !! s.hdrShowIcon && <Icon icons={ icons } iconKey={ s.hdrIconKey } className="reno-cart-pv-heading-icon" /> }
+		<div className="shaped-cart-pv-frame" style={ frameStyle }>
+			<div className="shaped-cart-pv-head" style={ { borderBottom: '1px solid ' + s.cartBorder } }>
+				<span className="shaped-cart-pv-heading">
+					{ !! s.hdrShowIcon && <Icon icons={ icons } iconKey={ s.hdrIconKey } className="shaped-cart-pv-heading-icon" /> }
 					{ s.hdrTitle }{ s.hdrShowCount ? ' (' + ( isEmpty ? 0 : count ) + ')' : '' }
 				</span>
-				<button type="button" aria-label="Close cart" className="reno-cart-pv-close">×</button>
+				<button type="button" aria-label="Close cart" className="shaped-cart-pv-close">×</button>
 			</div>
 
 			{ isEmpty ? (
-				<div className="reno-cart-pv-empty">
-					<span className="reno-cart-pv-empty-icon" style={ { color: s.cartTextMuted } }>
+				<div className="shaped-cart-pv-empty">
+					<span className="shaped-cart-pv-empty-icon" style={ { color: s.cartTextMuted } }>
 						<Icon icons={ icons } iconKey={ s.hdrIconKey } />
 					</span>
-					<div className="reno-cart-pv-empty-heading">{ s.emptyHeading }</div>
-					<div className="reno-cart-pv-empty-message" style={ { color: s.cartTextMuted } }>{ s.emptyMessage }</div>
+					<div className="shaped-cart-pv-empty-heading">{ s.emptyHeading }</div>
+					<div className="shaped-cart-pv-empty-message" style={ { color: s.cartTextMuted } }>{ s.emptyMessage }</div>
 					{ !! String( s.emptyButton || '' ).trim() && (
 						<button
 							type="button"
-							className="reno-cart-pv-empty-btn"
+							className="shaped-cart-pv-empty-btn"
 							style={ { borderRadius: radius, background: s.cartBtnBg, color: s.cartBtnColor } }
 						>
 							{ s.emptyButton }
@@ -92,11 +106,12 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 				</div>
 			) : (
 				<>
-					<div className="reno-cart-pv-items">
+					<div className="shaped-cart-pv-items">
 						{ items.map( ( it, i ) => {
 							const regularOn = !! s.showRegular && !! it.reg;
 							const variationOn = !! s.prodShowVariation && !! it.variation;
 							const saveOn = !! s.prodSavings && it.disc;
+							const itemDataOn = !! s.prodShowItemData && it.itemData.length > 0;
 							const stockOn = !! s.prodLowStock && null != it.stock && it.stock <= ( Number( s.stockThreshold ) || 0 );
 							const saveText = String( s.savingsText || '' )
 								.replace( '{saving_percentage}', it.pct )
@@ -106,11 +121,11 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 							return (
 								<div
 									key={ it.id }
-									className="reno-cart-pv-item"
+									className="shaped-cart-pv-item"
 									style={ { borderBottom: i === items.length - 1 ? 'none' : '1px solid ' + s.cartBorder } }
 								>
-									<div className="reno-cart-pv-item-thumb-wrap">
-										<div className="reno-cart-pv-item-thumb">
+									<div className="shaped-cart-pv-item-thumb-wrap">
+										<div className="shaped-cart-pv-item-thumb">
 											<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
 												<rect x="3" y="3" width="18" height="18" rx="2" />
 												<circle cx="9" cy="9" r="1.75" />
@@ -119,7 +134,7 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 										</div>
 										<button
 											type="button"
-											className="reno-cart-pv-item-remove"
+											className="shaped-cart-pv-item-remove"
 											style={ { color: s.cartTextMuted } }
 											aria-label="Remove item"
 											onClick={ () => setRemoved( ( r ) => [ ...r, it.id ] ) }
@@ -129,28 +144,37 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 											</svg>
 										</button>
 									</div>
-									<div className="reno-cart-pv-item-body">
-										<div className="reno-cart-pv-item-top">
-											<span className="reno-cart-pv-item-name">{ it.name }</span>
-											<div className="reno-cart-pv-item-price">
-												{ regularOn && <span className="reno-cart-pv-item-regular" style={ { color: s.regularColor } }>{ money( it.reg ) }</span> }
-												<span className="reno-cart-pv-item-current">{ money( it.unit ) }</span>
+									<div className="shaped-cart-pv-item-body">
+										<div className="shaped-cart-pv-item-top">
+											<span className="shaped-cart-pv-item-name">{ it.name }</span>
+											<div className="shaped-cart-pv-item-price">
+												{ regularOn && <span className="shaped-cart-pv-item-regular" style={ { color: s.regularColor } }>{ money( it.reg ) }</span> }
+												<span className="shaped-cart-pv-item-current">{ money( it.unit ) }</span>
 											</div>
 										</div>
 										{ ( variationOn || saveOn ) && (
-											<div className="reno-cart-pv-item-meta">
+											<div className="shaped-cart-pv-item-meta">
 												{ variationOn && <span style={ { color: s.cartTextMuted } }>{ it.variation }</span> }
 												{ saveOn && <span style={ { color: s.cartSaveColor } }>{ saveText }</span> }
 											</div>
 										) }
+										{ itemDataOn && (
+											<div className="shaped-cart-pv-item-data">
+												{ it.itemData.map( ( d ) => (
+													<div key={ d.key } className="shaped-cart-pv-item-data-row" style={ { color: s.cartTextMuted } }>
+														<span style={ { color: s.cartTextColor } }>{ d.key }:</span> { d.value }
+													</div>
+												) ) }
+											</div>
+										) }
 										{ stockOn && (
-											<div className="reno-cart-pv-item-stock">
+											<div className="shaped-cart-pv-item-stock">
 												{ stockText }
 											</div>
 										) }
-										<div className="reno-cart-pv-item-qty" style={ { borderColor: s.cartFieldBorder, borderRadius: radius } }>
+										<div className="shaped-cart-pv-item-qty" style={ { borderColor: s.cartBorder, borderRadius: radius } }>
 											<button type="button" style={ { color: s.cartTextMuted } } aria-label="Decrease quantity" onClick={ () => bump( it, -1 ) }>−</button>
-											<span style={ { borderColor: s.cartFieldBorder } }>{ qtyOf( it ) }</span>
+											<span style={ { borderColor: s.cartBorder } }>{ qtyOf( it ) }</span>
 											<button type="button" style={ { color: s.cartTextMuted } } aria-label="Increase quantity" onClick={ () => bump( it, 1 ) }>+</button>
 										</div>
 									</div>
@@ -159,22 +183,29 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 						} ) }
 					</div>
 
-					<div className="reno-cart-pv-footer" style={ { borderTop: '1px solid ' + s.cartBorder } }>
+					<div className="shaped-cart-pv-footer" style={ { borderTop: '1px solid ' + s.cartBorder } }>
 						{ !! s.couponEnable && (
-							<div className="reno-cart-pv-coupon" style={ { borderBottom: '1px solid ' + s.cartBorder } }>
-								<div className="reno-cart-pv-coupon-toggle" onClick={ () => setCouponOpen( ! isOpen ) }>
+							<div className="shaped-cart-pv-coupon" style={ { borderBottom: '1px solid ' + s.cartBorder } }>
+								<div className="shaped-cart-pv-coupon-toggle" onClick={ () => setCouponOpen( ! isOpen ) }>
 									<span>{ s.couponLabel }</span>
-									<span className={ 'reno-cart-pv-coupon-caret' + ( isOpen ? ' is-open' : '' ) }>
+									<span className={ 'shaped-cart-pv-coupon-caret' + ( isOpen ? ' is-open' : '' ) }>
 										<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
 									</span>
 								</div>
 								{ isOpen && (
-									<div className="reno-cart-pv-coupon-form">
+									<div className="shaped-cart-pv-coupon-form">
 										<input
 											value={ couponDraft }
 											placeholder={ s.couponPlaceholder }
 											onChange={ ( e ) => setCouponDraft( e.target.value ) }
-											style={ { borderRadius: radius, borderColor: s.cartFieldBorder } }
+											style={ {
+												borderRadius: radius,
+												borderColor: s.cartBorder,
+												background: 'transparent',
+												color: s.cartTextColor,
+												// ::placeholder can't be styled inline — read by style.css.
+												'--shaped-cart-pv-placeholder': s.cartTextMuted,
+											} }
 										/>
 										<button
 											type="button"
@@ -192,58 +223,58 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 						) }
 
 						{ !! s.showSubtotal && (
-							<div className="reno-cart-pv-row is-strong">
+							<div className="shaped-cart-pv-row is-strong">
 								<span>{ s.subtotalLabel }</span>
 								<span>{ money( total ) }</span>
 							</div>
 						) }
 
 						{ !! couponApplied && (
-							<div className="reno-cart-pv-row">
-								<div className="reno-cart-pv-coupon-chip-wrap">
-									<span className="reno-cart-pv-coupon-static-label" style={ { color: s.cartTextColor } }>{ __( 'Coupon', 'reno-cart' ) }</span>
-									<span className="reno-cart-pv-coupon-chip">
+							<div className="shaped-cart-pv-row">
+								<div className="shaped-cart-pv-coupon-chip-wrap">
+									<span className="shaped-cart-pv-coupon-static-label" style={ { color: s.cartTextColor } }>{ __( 'Coupon', 'reno-cart' ) }</span>
+									<span className="shaped-cart-pv-coupon-chip">
 										{ couponApplied }
 										<button type="button" aria-label="Remove coupon" onClick={ () => setCouponApplied( '' ) }>
 											<span className="dashicons dashicons-no-alt" />
 										</button>
 									</span>
 								</div>
-								<span className="reno-cart-pv-discount">− { money( discount ) }</span>
+								<span className="shaped-cart-pv-discount">− { money( discount ) }</span>
 							</div>
 						) }
 
 						{ !! s.showShipping && (
-							<div className="reno-cart-pv-row">
+							<div className="shaped-cart-pv-row">
 								<span>{ s.shippingLabel }</span>
 								<span>{ money( SAMPLE_SHIPPING ) }</span>
 							</div>
 						) }
 
 						{ !! s.showTotal && (
-							<div className="reno-cart-pv-row is-strong">
+							<div className="shaped-cart-pv-row is-strong">
 								<span>{ s.totalLabel }</span>
 								<span style={ { display: 'flex', alignItems: 'baseline', gap: 6 } }>
 									{ 'regularSale' === s.totalStyle && discount > 0 && (
-										<span className="reno-cart-pv-item-regular" style={ { color: s.regularColor } }>{ money( total + ( s.showShipping ? SAMPLE_SHIPPING : 0 ) ) }</span>
+										<span className="shaped-cart-pv-item-regular" style={ { color: s.regularColor } }>{ money( total + ( s.showShipping ? SAMPLE_SHIPPING : 0 ) ) }</span>
 									) }
-									<span className="reno-cart-pv-item-current">{ money( grandTotal ) }</span>
+									<span className="shaped-cart-pv-item-current">{ money( grandTotal ) }</span>
 								</span>
 							</div>
 						) }
 
-						<div className="reno-cart-pv-note" style={ { color: s.cartTextMuted } }>{ s.sumNote }</div>
+						<div className="shaped-cart-pv-note" style={ { color: s.cartTextMuted } }>{ s.sumNote }</div>
 
 						<button
 							type="button"
-							className="reno-cart-pv-checkout"
+							className="shaped-cart-pv-checkout"
 							style={ { borderRadius: radius, background: s.cartBtnBg, color: s.cartBtnColor } }
 						>
 							{ s.checkoutLabel }{ s.checkoutTotal ? ' · ' + money( grandTotal ) : '' }
 						</button>
 
 						{ ( s.continueShopping || s.viewCartLink ) && (
-							<div className="reno-cart-pv-secondary">
+							<div className="shaped-cart-pv-secondary">
 								{ !! s.continueShopping && (
 									<button type="button" style={ { borderColor: s.cartFieldBorder, background: s.cartBtn2Bg, color: s.cartTextColor, borderRadius: radius2 } }>
 										{ s.continueLabel }
@@ -282,12 +313,12 @@ function TriggersPreview( { values: s, icons } ) {
 
 	return (
 		<>
-			<div className="reno-cart-pv-trigger-box">
-				<div className="reno-cart-pv-trigger-label">{ __( 'Floating Cart', 'reno-cart' ) }</div>
-				<div className="reno-cart-pv-trigger-stage" style={ bubbleAlign }>
+			<div className="shaped-cart-pv-trigger-box">
+				<div className="shaped-cart-pv-trigger-label">{ __( 'Floating Cart', 'reno-cart' ) }</div>
+				<div className="shaped-cart-pv-trigger-stage" style={ bubbleAlign }>
 					{ s.bubbleEnable ? (
 						<div
-							className="reno-cart-pv-bubble"
+							className="shaped-cart-pv-bubble"
 							style={ {
 								height: clampedBubbleSize,
 								width: s.bubbleShowTotal ? 'auto' : clampedBubbleSize,
@@ -297,40 +328,40 @@ function TriggersPreview( { values: s, icons } ) {
 								color: s.bubbleIconColor,
 							} }
 						>
-							<Icon icons={ icons } iconKey={ s.bubbleIcon } className="reno-cart-pv-bubble-icon" />
-							{ !! s.bubbleShowTotal && <span className="reno-cart-pv-bubble-total">$63.00</span> }
+							<Icon icons={ icons } iconKey={ s.bubbleIcon } className="shaped-cart-pv-bubble-icon" />
+							{ !! s.bubbleShowTotal && <span className="shaped-cart-pv-bubble-total">$63.00</span> }
 							{ !! s.bubbleShowCount && (
-								<span className="reno-cart-pv-bubble-count" style={ { background: s.bubbleBadgeColor, color: s.bubbleCountColor } }>2</span>
+								<span className="shaped-cart-pv-bubble-count" style={ { background: s.bubbleBadgeColor, color: s.bubbleCountColor } }>2</span>
 							) }
 						</div>
 					) : (
-						<span className="reno-cart-pv-off">{ __( 'Turned off', 'reno-cart' ) }</span>
+						<span className="shaped-cart-pv-off">{ __( 'Turned off', 'reno-cart' ) }</span>
 					) }
 				</div>
 			</div>
-			<div className="reno-cart-pv-trigger-box">
-				<div className="reno-cart-pv-trigger-label">{ __( 'Menu Cart', 'reno-cart' ) }</div>
-				<div className="reno-cart-pv-trigger-stage">
+			<div className="shaped-cart-pv-trigger-box">
+				<div className="shaped-cart-pv-trigger-label">{ __( 'Menu Cart', 'reno-cart' ) }</div>
+				<div className="shaped-cart-pv-trigger-stage">
 					{ s.menuEnable ? (
-						<span className="reno-cart-pv-menu" style={ { color: s.menuTextColor } }>
-							<span className="reno-cart-pv-menu-icon-wrap">
+						<span className="shaped-cart-pv-menu" style={ { color: s.menuTextColor } }>
+							<span className="shaped-cart-pv-menu-icon-wrap">
 								<Icon
 									icons={ icons }
 									iconKey={ s.menuIconKey }
-									className="reno-cart-pv-menu-icon"
+									className="shaped-cart-pv-menu-icon"
 									style={ {
 										width: formatDimension( Math.max( 14, Math.min( 100, menuIconSize.value ) ), menuIconSize.unit ),
 										height: formatDimension( Math.max( 14, Math.min( 100, menuIconSize.value ) ), menuIconSize.unit ),
 									} }
 								/>
 								{ !! s.menuShowCount && (
-									<span className="reno-cart-pv-menu-count" style={ { background: s.menuCountBg, color: s.menuCountColor } }>2</span>
+									<span className="shaped-cart-pv-menu-count" style={ { background: s.menuCountBg, color: s.menuCountColor } }>2</span>
 								) }
 							</span>
-							{ !! s.menuShowTotal && <span className="reno-cart-pv-menu-total">$63.00</span> }
+							{ !! s.menuShowTotal && <span className="shaped-cart-pv-menu-total">$63.00</span> }
 						</span>
 					) : (
-						<span className="reno-cart-pv-off">{ __( 'Turned off', 'reno-cart' ) }</span>
+						<span className="shaped-cart-pv-off">{ __( 'Turned off', 'reno-cart' ) }</span>
 					) }
 				</div>
 			</div>
@@ -350,22 +381,22 @@ export default function Preview( { values, icons, cartStep, device, setDevice, p
 			: { justifyContent: 'left' === values.cartSide ? 'flex-start' : 'flex-end', alignItems: 'stretch', padding: 0 };
 
 	return (
-		<aside className="reno-cart-preview">
-			<div className="reno-cart-preview__frame">
-				<div className="reno-cart-preview__head">
-					<span className="reno-cart-preview__label">
+		<aside className="shaped-cart-preview">
+			<div className="shaped-cart-preview__frame">
+				<div className="shaped-cart-preview__head">
+					<span className="shaped-cart-preview__label">
 						{ __( 'Preview', 'reno-cart' ) }
-						<span className="reno-cart-tip" tabIndex={ 0 } aria-label={ __( 'A representation of the cart, not your live theme. Open your shop with a test cart to confirm the real thing.', 'reno-cart' ) }>
-							<span className="reno-cart-tip__ico">i</span>
-							<span className="reno-cart-tip__bubble">
+						<span className="shaped-cart-tip" tabIndex={ 0 } aria-label={ __( 'A representation of the cart, not your live theme. Open your shop with a test cart to confirm the real thing.', 'reno-cart' ) }>
+							<span className="shaped-cart-tip__ico">i</span>
+							<span className="shaped-cart-tip__bubble">
 								{ __( 'A representation of the cart, not your live theme. Open your shop with a test cart to confirm the real thing.', 'reno-cart' ) }
 							</span>
 						</span>
 					</span>
-					<div className="reno-cart-preview__controls">
+					<div className="shaped-cart-preview__controls">
 						{ ! isTriggers && (
 							<select
-								className="reno-cart-preview__state-select"
+								className="shaped-cart-preview__state-select"
 								value={ pvState }
 								onChange={ ( e ) => setPvState( e.target.value ) }
 								aria-label={ __( 'Preview state', 'reno-cart' ) }
@@ -374,7 +405,7 @@ export default function Preview( { values, icons, cartStep, device, setDevice, p
 								<option value="empty">{ __( 'Empty', 'reno-cart' ) }</option>
 							</select>
 						) }
-						<span className="reno-cart-preview__device">
+						<span className="shaped-cart-preview__device">
 							<button type="button" title="Desktop" aria-label="Desktop" className={ 'desktop' === device ? 'is-active' : '' } onClick={ () => setDevice( 'desktop' ) }>
 								<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="2.5" y="4" width="19" height="12.5" rx="1.6" /><path d="M8.5 20.5h7M12 16.5v4" /></svg>
 							</button>
@@ -385,13 +416,13 @@ export default function Preview( { values, icons, cartStep, device, setDevice, p
 					</div>
 				</div>
 
-				<div className={ 'reno-cart-preview__body' + ( isTriggers ? ' is-triggers' : '' ) } style={ bodyStyle }>
-					{ isModal && <div className="reno-cart-pv-overlay" /> }
+				<div className={ 'shaped-cart-preview__body' + ( isTriggers ? ' is-triggers' : '' ) } style={ bodyStyle }>
+					{ isModal && <div className="shaped-cart-pv-overlay" /> }
 					{ isTriggers ? (
 						<TriggersPreview values={ values } icons={ icons } />
 					) : (
 						<div
-							className={ isModal ? 'reno-cart-pv-slot is-modal' : 'reno-cart-pv-slot' }
+							className={ isModal ? 'shaped-cart-pv-slot is-modal' : 'shaped-cart-pv-slot' }
 							style={ { width: 'mobile' === device ? '300px' : '360px', maxWidth: '100%' } }
 						>
 							<DrawerPreview values={ values } icons={ icons } pvState={ pvState } isModal={ isModal } />

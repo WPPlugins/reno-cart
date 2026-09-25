@@ -2,17 +2,18 @@
 /**
  * Activation routine.
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart;
+namespace ShapedPlugin\ShapedCart;
 
 defined( 'ABSPATH' ) || exit;
 
-require_once RENO_CART_DIR . 'includes/settings/class-settings-schema.php';
+require_once SHAPED_CART_DIR . 'includes/settings/class-settings-schema.php';
+require_once SHAPED_CART_DIR . 'includes/class-migrations.php';
 
 /**
- * Runs on plugin activation, plus tracks version history on every load.
+ * Runs on plugin activation. (The current-version record is kept by Migrations.)
  */
 class Install {
 
@@ -21,19 +22,12 @@ class Install {
 	 * this plugin was ever activated on this site. Set once, never touched
 	 * again — see maybe_record_first_activation().
 	 */
-	const OPTION_FIRST_VERSION = 'reno_cart_first_activated_version';
+	const OPTION_FIRST_VERSION = 'shaped_cart_first_activated_version';
 
 	/**
 	 * Option storing the date/time of that same first-ever activation.
 	 */
-	const OPTION_FIRST_DATE = 'reno_cart_first_activated_date';
-
-	/**
-	 * Option storing whatever version of the plugin last ran on this site.
-	 * Kept in sync on every load (not just activation), since an update
-	 * applied by WordPress's own updater never fires the activation hook.
-	 */
-	const OPTION_CURRENT_VERSION = 'reno_cart_current_version';
+	const OPTION_FIRST_DATE = 'shaped_cart_first_activated_date';
 
 	/**
 	 * Seed the settings option with defaults if it doesn't exist yet, and
@@ -43,23 +37,16 @@ class Install {
 	 * configuration or make it look like a brand new install.
 	 */
 	public static function activate() {
-		if ( false === get_option( RENO_CART_OPTION, false ) ) {
-			add_option( RENO_CART_OPTION, Settings\Settings_Schema::defaults(), '', false );
+		// Before seeding: a plugin updated while inactive and then reactivated
+		// must carry its RenoCart settings over, not get fresh defaults that
+		// would then block the update's copy.
+		Migrations::run();
+
+		if ( false === get_option( SHAPED_CART_OPTION, false ) ) {
+			add_option( SHAPED_CART_OPTION, Settings\Settings_Schema::defaults(), '', false );
 		}
 
 		self::maybe_record_first_activation();
-		self::sync_current_version();
-	}
-
-	/**
-	 * Keep OPTION_CURRENT_VERSION in step with the code actually running.
-	 * Cheap on every request that isn't right after an update: a single
-	 * cached option read and a string comparison, no write.
-	 */
-	public static function sync_current_version() {
-		if ( RENO_CART_VERSION !== get_option( self::OPTION_CURRENT_VERSION ) ) {
-			update_option( self::OPTION_CURRENT_VERSION, RENO_CART_VERSION, false );
-		}
 	}
 
 	/**
@@ -69,7 +56,7 @@ class Install {
 	 */
 	private static function maybe_record_first_activation() {
 		if ( false === get_option( self::OPTION_FIRST_VERSION, false ) ) {
-			add_option( self::OPTION_FIRST_VERSION, RENO_CART_VERSION, '', false );
+			add_option( self::OPTION_FIRST_VERSION, SHAPED_CART_VERSION, '', false );
 		}
 
 		if ( false === get_option( self::OPTION_FIRST_DATE, false ) ) {

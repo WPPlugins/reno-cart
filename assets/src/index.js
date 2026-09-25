@@ -1,11 +1,11 @@
 /**
- * Admin app entry point — mounts the React SPA into #reno-cart-app.
+ * Admin app entry point — mounts the React SPA into #shaped-cart-app.
  */
 import { createRoot, render } from '@wordpress/element';
 import App from './app';
 import './style.css';
 
-const el = document.getElementById( 'reno-cart-app' );
+const el = document.getElementById( 'shaped-cart-app' );
 
 if ( el ) {
 	if ( typeof createRoot === 'function' ) {

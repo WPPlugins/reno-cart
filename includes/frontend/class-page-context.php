@@ -1,12 +1,12 @@
 <?php
 /**
- * Detects which of RenoCart's known page types the current request is on,
+ * Detects which of ShapedCart's known page types the current request is on,
  * so "hide on" rules can be enforced server-side rather than trusted to CSS.
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart\Frontend;
+namespace ShapedPlugin\ShapedCart\Frontend;
 
 defined( 'ABSPATH' ) || exit;
 

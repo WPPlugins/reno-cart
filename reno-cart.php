@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       RenoCart
+ * Plugin Name:       ShapedCart
  * Plugin URI:        https://shapedplugin.com/reno-cart/
  * Description:       A fast, accessible slide-out cart drawer for WooCommerce, with a floating cart bubble and menu cart trigger.
- * Version:           0.1.0
+ * Version:           0.2.0
  * Author:            ShapedPlugin
  * Author URI:        https://shapedplugin.com
  * License:           GPLv2 or later
@@ -14,28 +14,28 @@
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
  * WC requires at least: 8.0
- * WC tested up to:   11.1.0
+ * WC tested up to:   11.1.2
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'RENO_CART_VERSION', '0.1.0' );
-define( 'RENO_CART_FILE', __FILE__ );
-define( 'RENO_CART_DIR', plugin_dir_path( __FILE__ ) );
-define( 'RENO_CART_URL', plugin_dir_url( __FILE__ ) );
-define( 'RENO_CART_BASE', plugin_basename( __FILE__ ) );
-define( 'RENO_CART_OPTION', 'reno_cart_settings' );
+define( 'SHAPED_CART_VERSION', '0.2.0' );
+define( 'SHAPED_CART_FILE', __FILE__ );
+define( 'SHAPED_CART_DIR', plugin_dir_path( __FILE__ ) );
+define( 'SHAPED_CART_URL', plugin_dir_url( __FILE__ ) );
+define( 'SHAPED_CART_BASE', plugin_basename( __FILE__ ) );
+define( 'SHAPED_CART_OPTION', 'shaped_cart_settings' );
 
-require_once RENO_CART_DIR . 'includes/class-plugin.php';
+require_once SHAPED_CART_DIR . 'includes/class-plugin.php';
 
 // Activation: seed the default settings option.
 register_activation_hook(
 	__FILE__,
 	function () {
-		require_once RENO_CART_DIR . 'includes/class-install.php';
-		\RenoCart\Install::activate();
+		require_once SHAPED_CART_DIR . 'includes/class-install.php';
+		\ShapedPlugin\ShapedCart\Install::activate();
 	}
 );
 
@@ -64,13 +64,13 @@ add_action(
 						return;
 					}
 					echo '<div class="notice notice-error"><p>';
-					echo esc_html__( 'RenoCart requires WooCommerce to be installed and active.', 'reno-cart' );
+					echo esc_html__( 'ShapedCart requires WooCommerce to be installed and active.', 'reno-cart' );
 					echo '</p></div>';
 				}
 			);
 			return;
 		}
 
-		\RenoCart\Plugin::instance();
+		\ShapedPlugin\ShapedCart\Plugin::instance();
 	}
 );

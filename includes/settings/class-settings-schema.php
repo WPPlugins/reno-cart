@@ -1,6 +1,6 @@
 <?php
 /**
- * Canonical settings schema: every key RenoCart persists, its type, default,
+ * Canonical settings schema: every key ShapedCart persists, its type, default,
  * and (where relevant) its allowed values or numeric range.
  *
  * This is the single source of truth for both the REST sanitizer and the
@@ -12,19 +12,19 @@
  * "translation loaded too early" notice. They're seed data a merchant can
  * edit or translate themselves, not rendered UI copy.
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart\Settings;
+namespace ShapedPlugin\ShapedCart\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Field-type schema for the reno_cart_settings option.
+ * Field-type schema for the shaped_cart_settings option.
  */
 class Settings_Schema {
 
-	const ICON_KEYS = array( 'reno', 'cart', 'cart_slim', 'cart_plus', 'cart_bars', 'bag', 'basket_handle', 'basket_lines' );
+	const ICON_KEYS = array( 'shaped', 'cart', 'cart_slim', 'cart_plus', 'cart_bars', 'bag', 'basket_handle', 'basket_lines' );
 
 	const PAGE_KEYS = array( 'cart', 'checkout', 'thankyou', 'account', 'blog' );
 
@@ -93,6 +93,10 @@ class Settings_Schema {
 			'savingsText'       => array(
 				'type'    => 'string',
 				'default' => 'Save {saving_percentage}',
+			),
+			'prodShowItemData'  => array(
+				'type'    => 'bool',
+				'default' => true,
 			),
 			'prodLowStock'      => array(
 				'type'    => 'bool',
@@ -250,7 +254,7 @@ class Settings_Schema {
 			),
 			'hdrIconKey'        => array(
 				'type'    => 'enum',
-				'default' => 'reno',
+				'default' => 'shaped',
 				'enum'    => self::ICON_KEYS,
 			),
 			'cartBg'            => array(
@@ -334,7 +338,7 @@ class Settings_Schema {
 			),
 			'bubbleIcon'        => array(
 				'type'    => 'enum',
-				'default' => 'reno',
+				'default' => 'shaped',
 				'enum'    => self::ICON_KEYS,
 			),
 			'bubbleSize'        => array(

@@ -1,29 +1,29 @@
 <?php
 /**
- * Admin REST endpoints for reading and writing RenoCart's settings.
+ * Admin REST endpoints for reading and writing ShapedCart's settings.
  *
  * Authentication is WordPress's standard cookie + `X-WP-Nonce` REST auth
  * (validated by core before any callback here runs); each route additionally
  * gates on the `manage_woocommerce` capability.
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart\Rest;
+namespace ShapedPlugin\ShapedCart\Rest;
 
-use RenoCart\Admin\Admin_Menu;
-use RenoCart\Icons;
-use RenoCart\Settings\Settings_Repository;
-use RenoCart\Settings\Settings_Schema;
+use ShapedPlugin\ShapedCart\Admin\Admin_Menu;
+use ShapedPlugin\ShapedCart\Icons;
+use ShapedPlugin\ShapedCart\Settings\Settings_Repository;
+use ShapedPlugin\ShapedCart\Settings\Settings_Schema;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Registers routes under the reno-cart/v1 namespace.
+ * Registers routes under the shaped-cart/v1 namespace.
  */
 class Rest_Controller {
 
-	const NAMESPACE = 'reno-cart/v1';
+	const NAMESPACE = 'shaped-cart/v1';
 
 	/**
 	 * Settings repository.
@@ -165,7 +165,7 @@ class Rest_Controller {
 
 		if ( ! is_array( $body ) ) {
 			return new \WP_Error(
-				'reno_cart_bad_request',
+				'shaped_cart_bad_request',
 				__( 'Expected a JSON object of settings.', 'reno-cart' ),
 				array( 'status' => 400 )
 			);
@@ -175,7 +175,7 @@ class Rest_Controller {
 
 		if ( ! empty( $result['errors'] ) ) {
 			return new \WP_Error(
-				'reno_cart_invalid_settings',
+				'shaped_cart_invalid_settings',
 				__( 'One or more settings values are invalid.', 'reno-cart' ),
 				array(
 					'status' => 400,

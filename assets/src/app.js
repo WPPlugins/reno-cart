@@ -64,10 +64,10 @@ function HelpMenu() {
 	];
 
 	return (
-		<div className="reno-cart-help" ref={ ref }>
+		<div className="shaped-cart-help" ref={ ref }>
 			<button
 				type="button"
-				className={ 'reno-cart-admin__icon-btn' + ( open ? ' is-active' : '' ) }
+				className={ 'shaped-cart-admin__icon-btn' + ( open ? ' is-active' : '' ) }
 				aria-label={ __( 'Help and resources', 'reno-cart' ) }
 				aria-expanded={ open }
 				onClick={ () => setOpen( ! open ) }
@@ -79,9 +79,9 @@ function HelpMenu() {
 				</svg>
 			</button>
 			{ open && (
-				<div className="reno-cart-help__menu">
+				<div className="shaped-cart-help__menu">
 					{ items.map( ( item ) => (
-						<a key={ item.label } href={ item.href } target="_blank" rel="noreferrer" className="reno-cart-help__item">
+						<a key={ item.label } href={ item.href } target="_blank" rel="noreferrer" className="shaped-cart-help__item">
 							<span className={ 'dashicons ' + item.icon } />
 							{ item.label }
 						</a>
@@ -187,7 +187,7 @@ export default function App() {
 
 	function reset() {
 		// eslint-disable-next-line no-alert -- a native confirm is sufficient for a rare, capability-gated, server-validated action; avoids building a bespoke modal for one button.
-		if ( ! window.confirm( __( 'Reset every RenoCart setting to its default value? This cannot be undone.', 'reno-cart' ) ) ) {
+		if ( ! window.confirm( __( 'Reset every ShapedCart setting to its default value? This cannot be undone.', 'reno-cart' ) ) ) {
 			return;
 		}
 		api.resetSettings().then( ( res ) => {
@@ -203,8 +203,8 @@ export default function App() {
 
 	if ( ! loaded ) {
 		return (
-			<div className="reno-cart-admin-loading">
-				<span className="reno-cart-admin-loading__spinner" aria-hidden="true" />
+			<div className="shaped-cart-admin-loading">
+				<span className="shaped-cart-admin-loading__spinner" aria-hidden="true" />
 				<span>{ __( 'Loading…', 'reno-cart' ) }</span>
 			</div>
 		);
@@ -217,20 +217,20 @@ export default function App() {
 	];
 
 	return (
-		<div className="reno-cart-admin">
-			<header className="reno-cart-admin__header">
-				<div className="reno-cart-admin__header-inner">
-					<div className="reno-cart-admin__brand">
+		<div className="shaped-cart-admin">
+			<header className="shaped-cart-admin__header">
+				<div className="shaped-cart-admin__header-inner">
+					<div className="shaped-cart-admin__brand">
 						<img
-							className="reno-cart-admin__brand-logo"
-							src={ ( admin.pluginUrl || '' ) + 'assets/images/reno-cart-logo.svg' }
-							alt={ __( 'RenoCart', 'reno-cart' ) }
+							className="shaped-cart-admin__brand-logo"
+							src={ ( admin.pluginUrl || '' ) + 'assets/images/shaped-cart-logo.svg' }
+							alt={ __( 'ShapedCart', 'reno-cart' ) }
 						/>
-						<span className="reno-cart-admin__brand-version">v{ admin.version || '1.0.0' }</span>
+						<span className="shaped-cart-admin__brand-version">v{ admin.version || '1.0.0' }</span>
 					</div>
-					<nav ref={ navRef } className="reno-cart-admin__nav" aria-label={ __( 'RenoCart sections', 'reno-cart' ) }>
+					<nav ref={ navRef } className="shaped-cart-admin__nav" aria-label={ __( 'ShapedCart sections', 'reno-cart' ) }>
 						<span
-							className="reno-cart-admin__nav-indicator"
+							className="shaped-cart-admin__nav-indicator"
 							style={ { left: indicator.left + 'px', width: indicator.width + 'px' } }
 						/>
 						{ navItems.map( ( [ id, label ] ) => (
@@ -246,14 +246,14 @@ export default function App() {
 							</button>
 						) ) }
 					</nav>
-					<div className="reno-cart-admin__header-actions">
-						<button type="button" className="reno-cart-save-btn" disabled={ ! dirty || saving } onClick={ save }>
+					<div className="shaped-cart-admin__header-actions">
+						<button type="button" className="shaped-cart-save-btn" disabled={ ! dirty || saving } onClick={ save }>
 							{ saving ? __( 'Saving…', 'reno-cart' ) : __( 'Save changes', 'reno-cart' ) }
 						</button>
 						{ 'cart' === screen && (
 							<button
 								type="button"
-								className={ 'reno-cart-admin__icon-btn' + ( previewOn ? ' is-active' : '' ) }
+								className={ 'shaped-cart-admin__icon-btn' + ( previewOn ? ' is-active' : '' ) }
 								aria-label={ previewOn ? __( 'Hide preview', 'reno-cart' ) : __( 'Show preview', 'reno-cart' ) }
 								title={ previewOn ? __( 'Hide preview', 'reno-cart' ) : __( 'Show preview', 'reno-cart' ) }
 								onClick={ () => setPreviewOn( ! previewOn ) }
@@ -269,9 +269,9 @@ export default function App() {
 				</div>
 			</header>
 
-			<div className="reno-cart-admin__body">
-				<main className={ 'reno-cart-admin__main' + ( showPreview ? ' has-preview' : '' ) }>
-					<div className="reno-cart-admin__title-row">
+			<div className="shaped-cart-admin__body">
+				<main className={ 'shaped-cart-admin__main' + ( showPreview ? ' has-preview' : '' ) }>
+					<div className="shaped-cart-admin__title-row">
 						<h1>{ SCREEN_TITLES[ screen ] }</h1>
 					</div>
 
@@ -306,7 +306,7 @@ export default function App() {
 				) }
 			</div>
 
-			{ toast && <div className="reno-cart-admin__toast" role="status">{ toast }</div> }
+			{ toast && <div className="shaped-cart-admin__toast" role="status">{ toast }</div> }
 		</div>
 	);
 }

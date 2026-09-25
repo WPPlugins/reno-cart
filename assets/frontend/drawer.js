@@ -1,5 +1,5 @@
 /**
- * RenoCart storefront runtime — vanilla JS, no framework, no bundler.
+ * ShapedCart storefront runtime — vanilla JS, no framework, no bundler.
  *
  * Talks to the WooCommerce Store API directly for every cart-changing
  * action, re-renders the drawer from the response, and manages the drawer's
@@ -8,16 +8,16 @@
 ( function () {
 	'use strict';
 
-	var cfg = window.renoCartFrontend || {};
-	var root = document.getElementById( 'reno-cart' );
+	var cfg = window.shapedCartFrontend || {};
+	var root = document.getElementById( 'shaped-cart' );
 	if ( ! root ) {
 		return;
 	}
 
-	var itemsWrap = root.querySelector( '.reno-cart__body--items' );
-	var emptyWrap = root.querySelector( '.reno-cart__body--empty' );
-	var footerWrap = root.querySelector( '.reno-cart__footer' );
-	var liveRegion = root.querySelector( '.reno-cart__live' );
+	var itemsWrap = root.querySelector( '.shaped-cart__body--items' );
+	var emptyWrap = root.querySelector( '.shaped-cart__body--empty' );
+	var footerWrap = root.querySelector( '.shaped-cart__footer' );
+	var liveRegion = root.querySelector( '.shaped-cart__live' );
 	var lastFocused = null;
 	var currentNonce = cfg.nonce || '';
 
@@ -40,6 +40,9 @@
 			headers: {
 				'Content-Type': 'application/json',
 				Nonce: currentNonce,
+				// Lets Item_Data_Context apply the cart-page context while the
+				// Store API collects item_data, for add-ons that gate on is_cart().
+				'X-Shaped-Cart': '1',
 			},
 		};
 		if ( body ) {
@@ -163,6 +166,110 @@
 		return div.textContent || '';
 	}
 
+	var ITEM_DATA_TAGS = [ 'A', 'B', 'EM', 'I', 'STRONG', 'BR', 'ABBR', 'SPAN' ];
+	var ITEM_DATA_ATTRS = [ 'target', 'href', 'rel', 'name', 'download', 'class', 'title' ];
+	var ITEM_DATA_PROTOCOLS = [ 'http:', 'https:', 'mailto:', 'tel:' ];
+
+	/**
+	 * Whether a link href is safe to keep. Resolved through the browser's own
+	 * URL parser rather than a regex, so scheme obfuscation the parser itself
+	 * strips (tabs/newlines/control characters, e.g. `java&#9;script:`) can't
+	 * slip a `javascript:`/`data:` link past the check. Relative URLs resolve
+	 * against the current page and so inherit its http(s) protocol.
+	 *
+	 * @param {string} href Attribute value.
+	 * @return {boolean}
+	 */
+	function isSafeHref( href ) {
+		try {
+			return -1 !== ITEM_DATA_PROTOCOLS.indexOf( new URL( href, window.location.href ).protocol );
+		} catch ( e ) {
+			return false;
+		}
+	}
+
+	/**
+	 * Sanitize a cart item data string down to the same tags/attributes the
+	 * WooCommerce Cart block allows (and Drawer_Renderer::item_data_allowlist()
+	 * mirrors): disallowed elements are unwrapped to their text, disallowed
+	 * attributes and non-http(s)/mailto/tel links are dropped.
+	 * Parsed inside an inert <template>, so nothing executes or loads while
+	 * parsing — never parse raw item data into a regular element (e.g. via
+	 * decodeEntities()), where an `<img onerror>` fires even while detached.
+	 *
+	 * @param {string} html Raw HTML from the Store API.
+	 * @return {string}
+	 */
+	function sanitizeItemDataHtml( html ) {
+		var tpl = document.createElement( 'template' );
+		tpl.innerHTML = String( html == null ? '' : html );
+
+		( function clean( parent ) {
+			Array.prototype.slice.call( parent.childNodes ).forEach( function ( node ) {
+				if ( 3 === node.nodeType ) {
+					return;
+				}
+				if ( 1 !== node.nodeType ) {
+					node.remove();
+					return;
+				}
+				clean( node );
+				if ( -1 === ITEM_DATA_TAGS.indexOf( node.tagName ) ) {
+					if ( 'SCRIPT' === node.tagName || 'STYLE' === node.tagName ) {
+						node.remove();
+					} else {
+						node.replaceWith.apply( node, Array.prototype.slice.call( node.childNodes ) );
+					}
+					return;
+				}
+				Array.prototype.slice.call( node.attributes ).forEach( function ( attr ) {
+					var name = attr.name.toLowerCase();
+					if ( -1 === ITEM_DATA_ATTRS.indexOf( name ) ) {
+						node.removeAttribute( attr.name );
+					} else if ( 'href' === name && ! isSafeHref( attr.value ) ) {
+						node.removeAttribute( attr.name );
+					}
+				} );
+			} );
+		} )( tpl.content );
+
+		return tpl.innerHTML;
+	}
+
+	/**
+	 * Render a Store API cart item's `item_data` (personalisations, gift
+	 * messages, product add-ons) as "Key: Value" rows — the JS twin of
+	 * Drawer_Renderer::format_item_data().
+	 *
+	 * @param {Array} itemData Store API item_data entries.
+	 * @return {string}
+	 */
+	function renderItemData( itemData ) {
+		var rows = '';
+		( itemData || [] ).forEach( function ( data ) {
+			if ( ! data || data.hidden ) {
+				return;
+			}
+			var key = data.key || data.name || '';
+			var display = sanitizeItemDataHtml( data.display || data.value || '' );
+
+			// Emptiness is judged on the sanitized markup's text, read back
+			// through an inert <template> — see sanitizeItemDataHtml().
+			var text = document.createElement( 'template' );
+			text.innerHTML = display;
+			if ( ! text.content.textContent.trim() ) {
+				return;
+			}
+
+			rows +=
+				'<div class="shaped-cart__item-data-row">' +
+				( key ? '<span class="shaped-cart__item-data-key">' + sanitizeItemDataHtml( key ) + ':</span> ' : '' ) +
+				'<span class="shaped-cart__item-data-value">' + display + '</span>' +
+				'</div>';
+		} );
+		return rows ? '<div class="shaped-cart__item-data">' + rows + '</div>' : '';
+	}
+
 	/**
 	 * Rebuild the drawer's item list, subtotal, coupons, and every trigger's
 	 * count badge from a Store API cart response.
@@ -172,18 +279,18 @@
 	function renderCart( cart ) {
 		var count = cart.items_count || 0;
 
-		document.querySelectorAll( '[data-reno-cart-count]' ).forEach( function ( el ) {
+		document.querySelectorAll( '[data-shaped-cart-count]' ).forEach( function ( el ) {
 			el.textContent = String( count );
 		} );
 
 		var subtotalEls = document.querySelectorAll(
-			'[data-reno-cart-subtotal], [data-reno-cart-total]'
+			'[data-shaped-cart-subtotal], [data-shaped-cart-total]'
 		);
 		subtotalEls.forEach( function ( el ) {
 			el.innerHTML = wcPriceHtml( cart.totals.total_items, cart.totals );
 		} );
 
-		document.querySelectorAll( '[data-reno-cart-grand-total], [data-reno-cart-checkout-total]' ).forEach( function ( el ) {
+		document.querySelectorAll( '[data-shaped-cart-grand-total], [data-shaped-cart-checkout-total]' ).forEach( function ( el ) {
 			el.innerHTML = wcPriceHtml( cart.totals.total_price, cart.totals );
 		} );
 
@@ -193,15 +300,15 @@
 		// discount was already applied at server-render time, so it has to
 		// be created/removed here, not just updated in place (same pattern
 		// as the discount rows below).
-		var totalPriceWrap = root.querySelector( '.reno-cart__row--total .reno-cart__row-price' );
+		var totalPriceWrap = root.querySelector( '.shaped-cart__row--total .shaped-cart__row-price' );
 		if ( totalPriceWrap ) {
 			var totalDiscount = ( parseInt( cart.totals.total_discount, 10 ) || 0 ) + ( parseInt( cart.totals.total_discount_tax, 10 ) || 0 );
-			var totalRegularEl = totalPriceWrap.querySelector( '[data-reno-cart-total-regular]' );
+			var totalRegularEl = totalPriceWrap.querySelector( '[data-shaped-cart-total-regular]' );
 			if ( 'regularSale' === cfg.totalStyle && totalDiscount > 0 ) {
 				if ( ! totalRegularEl ) {
 					totalRegularEl = document.createElement( 'span' );
-					totalRegularEl.className = 'reno-cart__item-price-regular';
-					totalRegularEl.setAttribute( 'data-reno-cart-total-regular', '' );
+					totalRegularEl.className = 'shaped-cart__item-price-regular';
+					totalRegularEl.setAttribute( 'data-shaped-cart-total-regular', '' );
 					totalPriceWrap.insertBefore( totalRegularEl, totalPriceWrap.firstChild );
 				}
 				totalRegularEl.innerHTML = wcPriceHtml( ( parseInt( cart.totals.total_price, 10 ) || 0 ) + totalDiscount, cart.totals );
@@ -210,7 +317,7 @@
 			}
 		}
 
-		document.querySelectorAll( '.reno-cart-bubble' ).forEach( function ( bubble ) {
+		document.querySelectorAll( '.shaped-cart-bubble' ).forEach( function ( bubble ) {
 			if ( bubble.dataset.hideEmpty === '1' ) {
 				bubble.style.display = count === 0 ? 'none' : '';
 			}
@@ -239,35 +346,35 @@
 			footerWrap.hidden = false;
 		}
 
-		var html = '<ul class="reno-cart__items">';
+		var html = '<ul class="shaped-cart__items">';
 		cart.items.forEach( function ( item ) {
 			html += renderItem( item );
 		} );
 		html += '</ul>';
 		itemsWrap.innerHTML = html;
 
-		var couponsWrap = root.querySelector( '.reno-cart__footer' );
+		var couponsWrap = root.querySelector( '.shaped-cart__footer' );
 		if ( couponsWrap ) {
 			couponsWrap
-				.querySelectorAll( '.reno-cart__row--discount' )
+				.querySelectorAll( '.shaped-cart__row--discount' )
 				.forEach( function ( el ) {
 					el.remove();
 				} );
 			( cart.coupons || [] ).forEach( function ( coupon ) {
 				var row = document.createElement( 'div' );
-				row.className = 'reno-cart__row reno-cart__row--discount';
+				row.className = 'shaped-cart__row shaped-cart__row--discount';
 				row.innerHTML =
-					'<div class="reno-cart__coupon-chip-wrap">' +
-					'<span class="reno-cart__coupon-static-label">Coupon</span>' +
-					'<span class="reno-cart__coupon-chip">' +
+					'<div class="shaped-cart__coupon-chip-wrap">' +
+					'<span class="shaped-cart__coupon-static-label">Coupon</span>' +
+					'<span class="shaped-cart__coupon-chip">' +
 					'<span>' + escapeHtml( decodeEntities( coupon.code ) ) + '</span>' +
-					'<button type="button" class="reno-cart__coupon-remove" data-reno-cart-remove-coupon="' +
+					'<button type="button" class="shaped-cart__coupon-remove" data-shaped-cart-remove-coupon="' +
 					escapeHtml( decodeEntities( coupon.code ) ) +
 					'" aria-label="Remove coupon">&times;</button>' +
 					'</span>' +
 					'</div>' +
-					'<span class="reno-cart__discount-amount">&minus; ' + wcPriceHtml( coupon.totals.total_discount, cart.totals ) + '</span>';
-				var subtotalRow = couponsWrap.querySelector( '.reno-cart__row--subtotal' );
+					'<span class="shaped-cart__discount-amount">&minus; ' + wcPriceHtml( coupon.totals.total_discount, cart.totals ) + '</span>';
+				var subtotalRow = couponsWrap.querySelector( '.shaped-cart__row--subtotal' );
 				if ( subtotalRow ) {
 					subtotalRow.insertAdjacentElement( 'afterend', row );
 				} else {
@@ -282,19 +389,19 @@
 			// server-render time the row was never rendered in the first
 			// place, so it has to be created/removed here too, positioned
 			// after the last discount row (or Subtotal, if none).
-			var shippingRow = couponsWrap.querySelector( '.reno-cart__row--shipping' );
+			var shippingRow = couponsWrap.querySelector( '.shaped-cart__row--shipping' );
 			var hasShippingRate = ( cart.shipping_rates || [] ).some( function ( pkg ) {
 				return pkg.shipping_rates && pkg.shipping_rates.length;
 			} );
 			if ( cfg.showShipping && cart.needs_shipping && hasShippingRate ) {
 				if ( ! shippingRow ) {
 					shippingRow = document.createElement( 'div' );
-					shippingRow.className = 'reno-cart__row reno-cart__row--shipping';
-					shippingRow.innerHTML = '<span>' + escapeHtml( cfg.shippingLabel ) + '</span><span data-reno-cart-shipping></span>';
-					var lastDiscountRow = couponsWrap.querySelectorAll( '.reno-cart__row--discount' );
+					shippingRow.className = 'shaped-cart__row shaped-cart__row--shipping';
+					shippingRow.innerHTML = '<span>' + escapeHtml( cfg.shippingLabel ) + '</span><span data-shaped-cart-shipping></span>';
+					var lastDiscountRow = couponsWrap.querySelectorAll( '.shaped-cart__row--discount' );
 					var shippingAnchor = lastDiscountRow.length
 						? lastDiscountRow[ lastDiscountRow.length - 1 ]
-						: couponsWrap.querySelector( '.reno-cart__row--subtotal' );
+						: couponsWrap.querySelector( '.shaped-cart__row--subtotal' );
 					if ( shippingAnchor ) {
 						shippingAnchor.insertAdjacentElement( 'afterend', shippingRow );
 					} else {
@@ -302,7 +409,7 @@
 					}
 				}
 				var shippingTotal = ( parseInt( cart.totals.total_shipping, 10 ) || 0 ) + ( parseInt( cart.totals.total_shipping_tax, 10 ) || 0 );
-				shippingRow.querySelector( '[data-reno-cart-shipping]' ).innerHTML =
+				shippingRow.querySelector( '[data-shaped-cart-shipping]' ).innerHTML =
 					shippingTotal > 0 ? wcPriceHtml( shippingTotal, cart.totals ) : escapeHtml( cfg.i18n.shippingFree );
 			} else if ( shippingRow ) {
 				shippingRow.remove();
@@ -336,7 +443,7 @@
 
 		var regularPrice = '';
 		if ( cfg.showRegular && onSale ) {
-			regularPrice = '<span class="reno-cart__item-price-regular">' + wcPriceHtml( lineRegular, item.prices ) + '</span>';
+			regularPrice = '<span class="shaped-cart__item-price-regular">' + wcPriceHtml( lineRegular, item.prices ) + '</span>';
 		}
 
 		var savings = '';
@@ -346,7 +453,7 @@
 			var text = String( cfg.savingsText || '' )
 				.replace( '{saving_percentage}', percentage )
 				.replace( '{saving_amount}', amount );
-			savings = '<span class="reno-cart__item-savings">' + escapeHtml( text ) + '</span>';
+			savings = '<span class="shaped-cart__item-savings">' + escapeHtml( text ) + '</span>';
 		}
 
 		var image =
@@ -355,40 +462,53 @@
 				: '';
 
 		var variation = '';
-		if ( item.variation && item.variation.length ) {
-			variation = '<div class="reno-cart__item-meta">';
+		// `!== false` rather than truthy for both toggles below: a page served
+		// from a full-page cache built before these keys existed carries an
+		// older inline config, but the server still hands it the current
+		// drawer.js — a missing key must fall back to the setting's default
+		// (on), not silently switch the section off.
+		if ( false !== cfg.showVariation && item.variation && item.variation.length ) {
+			// Same output as Drawer_Renderer::format_variation_attributes(): empty
+			// values skipped, "Attr: Value" pairs joined with " / ".
+			var parts = [];
 			item.variation.forEach( function ( v ) {
-				variation +=
-					'<span>' + escapeHtml( decodeEntities( v.attribute ) ) + ': ' + escapeHtml( decodeEntities( v.value ) ) + '</span>';
+				if ( '' !== String( v.value ) ) {
+					parts.push( escapeHtml( decodeEntities( v.attribute ) ) + ': ' + escapeHtml( decodeEntities( v.value ) ) );
+				}
 			} );
-			variation += '</div>';
+			if ( parts.length ) {
+				variation = '<div class="shaped-cart__item-meta">' + parts.join( ' / ' ) + '</div>';
+			}
 		}
 
+		var itemData = false !== cfg.showItemData ? renderItemData( item.item_data ) : '';
+
 		return (
-			'<li class="reno-cart__item" data-reno-cart-key="' + escapeHtml( item.key ) + '">' +
-			'<div class="reno-cart__item-media">' +
+			'<li class="shaped-cart__item" data-shaped-cart-key="' + escapeHtml( item.key ) + '">' +
+			'<div class="shaped-cart__item-media">' +
 			image +
-			'<button type="button" class="reno-cart__item-remove" data-reno-cart-remove aria-label="Remove item">' +
+			'<button type="button" class="shaped-cart__item-remove" data-shaped-cart-remove aria-label="Remove item">' +
 			'<svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 1.5 8.5 8.5M8.5 1.5 1.5 8.5"></path></svg>' +
 			'</button>' +
 			'</div>' +
-			'<div class="reno-cart__item-body">' +
-			'<a class="reno-cart__item-title" href="' + escapeHtml( item.permalink ) + '">' +
+			'<div class="shaped-cart__item-body">' +
+			'<a class="shaped-cart__item-title" href="' + escapeHtml( item.permalink ) + '">' +
 			escapeHtml( decodeEntities( item.name ) ) +
 			'</a>' +
 			variation +
-			'<div class="reno-cart__item-controls">' +
-			'<div class="reno-cart__qty" role="group" aria-label="Quantity">' +
-			'<button type="button" class="reno-cart__qty-btn" data-reno-cart-qty-decrease aria-label="Decrease quantity"' + ( item.quantity <= 1 ? ' disabled' : '' ) + '>&minus;</button>' +
-			'<input type="number" inputmode="numeric" min="1" class="reno-cart__qty-input" value="' + escapeHtml( item.quantity ) + '" aria-label="Quantity">' +
-			'<button type="button" class="reno-cart__qty-btn" data-reno-cart-qty-increase aria-label="Increase quantity">+</button>' +
+			itemData +
+			'<div class="shaped-cart__item-controls">' +
+			'<div class="shaped-cart__qty" role="group" aria-label="Quantity">' +
+			'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-decrease aria-label="Decrease quantity"' + ( item.quantity <= 1 ? ' disabled' : '' ) + '>&minus;</button>' +
+			'<input type="number" inputmode="numeric" min="1" class="shaped-cart__qty-input" value="' + escapeHtml( item.quantity ) + '" aria-label="Quantity">' +
+			'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-increase aria-label="Increase quantity">+</button>' +
 			'</div>' +
 			'</div>' +
 			'</div>' +
-			'<div class="reno-cart__item-price">' +
-			'<div class="reno-cart__item-price-row">' +
+			'<div class="shaped-cart__item-price">' +
+			'<div class="shaped-cart__item-price-row">' +
 			regularPrice +
-			'<span class="reno-cart__item-price-current">' +
+			'<span class="shaped-cart__item-price-current">' +
 			wcPriceHtml( lineCurrent, item.prices ) +
 			'</span>' +
 			'</div>' +
@@ -429,10 +549,10 @@
 		lastFocused = document.activeElement;
 		root.classList.add( 'is-open' );
 		root.setAttribute( 'aria-hidden', 'false' );
-		document.body.classList.add( 'reno-cart-locked' );
+		document.body.classList.add( 'shaped-cart-locked' );
 		document.addEventListener( 'keydown', onKeydown );
 
-		var closeBtn = root.querySelector( '.reno-cart__close' );
+		var closeBtn = root.querySelector( '.shaped-cart__close' );
 		if ( closeBtn ) {
 			closeBtn.focus();
 		}
@@ -444,7 +564,7 @@
 	function close() {
 		root.classList.remove( 'is-open' );
 		root.setAttribute( 'aria-hidden', 'true' );
-		document.body.classList.remove( 'reno-cart-locked' );
+		document.body.classList.remove( 'shaped-cart-locked' );
 		document.removeEventListener( 'keydown', onKeydown );
 
 		if ( lastFocused && typeof lastFocused.focus === 'function' ) {
@@ -517,7 +637,7 @@
 	 * @param {string} code Coupon code.
 	 */
 	function applyCoupon( code ) {
-		var errorEl = root.querySelector( '[data-reno-cart-coupon-error]' );
+		var errorEl = root.querySelector( '[data-shaped-cart-coupon-error]' );
 		if ( errorEl ) {
 			errorEl.hidden = true;
 			errorEl.textContent = '';
@@ -545,10 +665,10 @@
 	/**
 	 * Flip the coupon field's expanded state.
 	 *
-	 * @param {Element} couponToggle The `[data-reno-cart-coupon-toggle]` element.
+	 * @param {Element} couponToggle The `[data-shaped-cart-coupon-toggle]` element.
 	 */
 	function toggleCoupon( couponToggle ) {
-		var wrap = couponToggle.closest( '.reno-cart__coupon' );
+		var wrap = couponToggle.closest( '.shaped-cart__coupon' );
 		var expanded = wrap.classList.toggle( 'is-expanded' );
 		couponToggle.setAttribute( 'aria-expanded', expanded ? 'true' : 'false' );
 	}
@@ -558,63 +678,63 @@
 	/* ---------------------------------------------------------------- */
 
 	document.addEventListener( 'click', function ( event ) {
-		var openTrigger = event.target.closest( '[data-reno-cart-open]' );
+		var openTrigger = event.target.closest( '[data-shaped-cart-open]' );
 		if ( openTrigger ) {
 			event.preventDefault();
 			open();
 			return;
 		}
 
-		if ( event.target.closest( '[data-reno-cart-close]' ) ) {
+		if ( event.target.closest( '[data-shaped-cart-close]' ) ) {
 			event.preventDefault();
 			close();
 			return;
 		}
 
-		var qtyBtn = event.target.closest( '[data-reno-cart-qty-decrease], [data-reno-cart-qty-increase]' );
+		var qtyBtn = event.target.closest( '[data-shaped-cart-qty-decrease], [data-shaped-cart-qty-increase]' );
 		if ( qtyBtn ) {
 			if ( qtyBtn.disabled ) {
 				return;
 			}
-			var item = qtyBtn.closest( '.reno-cart__item' );
-			var input = item.querySelector( '.reno-cart__qty-input' );
+			var item = qtyBtn.closest( '.shaped-cart__item' );
+			var input = item.querySelector( '.shaped-cart__qty-input' );
 			var next = Math.max(
 				1,
-				parseInt( input.value, 10 ) + ( qtyBtn.hasAttribute( 'data-reno-cart-qty-increase' ) ? 1 : -1 )
+				parseInt( input.value, 10 ) + ( qtyBtn.hasAttribute( 'data-shaped-cart-qty-increase' ) ? 1 : -1 )
 			);
 			input.value = next;
-			var decreaseBtn = item.querySelector( '[data-reno-cart-qty-decrease]' );
+			var decreaseBtn = item.querySelector( '[data-shaped-cart-qty-decrease]' );
 			if ( decreaseBtn ) {
 				decreaseBtn.disabled = next <= 1;
 			}
-			updateItem( item.getAttribute( 'data-reno-cart-key' ), next );
+			updateItem( item.getAttribute( 'data-shaped-cart-key' ), next );
 			return;
 		}
 
-		if ( event.target.closest( '[data-reno-cart-remove]' ) ) {
-			var removeItemEl = event.target.closest( '.reno-cart__item' );
-			removeItem( removeItemEl.getAttribute( 'data-reno-cart-key' ) );
+		if ( event.target.closest( '[data-shaped-cart-remove]' ) ) {
+			var removeItemEl = event.target.closest( '.shaped-cart__item' );
+			removeItem( removeItemEl.getAttribute( 'data-shaped-cart-key' ) );
 			return;
 		}
 
-		var couponToggle = event.target.closest( '[data-reno-cart-coupon-toggle]' );
+		var couponToggle = event.target.closest( '[data-shaped-cart-coupon-toggle]' );
 		if ( couponToggle ) {
 			toggleCoupon( couponToggle );
 			return;
 		}
 
-		if ( event.target.closest( '[data-reno-cart-apply-coupon]' ) ) {
-			var couponWrap = event.target.closest( '.reno-cart__coupon' );
-			var codeInput = couponWrap.querySelector( '.reno-cart__coupon-input' );
+		if ( event.target.closest( '[data-shaped-cart-apply-coupon]' ) ) {
+			var couponWrap = event.target.closest( '.shaped-cart__coupon' );
+			var codeInput = couponWrap.querySelector( '.shaped-cart__coupon-input' );
 			if ( codeInput.value.trim() ) {
 				applyCoupon( codeInput.value.trim() );
 			}
 			return;
 		}
 
-		var removeCouponBtn = event.target.closest( '[data-reno-cart-remove-coupon]' );
+		var removeCouponBtn = event.target.closest( '[data-shaped-cart-remove-coupon]' );
 		if ( removeCouponBtn ) {
-			removeCoupon( removeCouponBtn.getAttribute( 'data-reno-cart-remove-coupon' ) );
+			removeCoupon( removeCouponBtn.getAttribute( 'data-shaped-cart-remove-coupon' ) );
 		}
 	} );
 
@@ -627,21 +747,21 @@
 			return;
 		}
 
-		var couponToggle = event.target.closest( '[data-reno-cart-coupon-toggle]' );
+		var couponToggle = event.target.closest( '[data-shaped-cart-coupon-toggle]' );
 		if ( couponToggle ) {
 			event.preventDefault();
 			toggleCoupon( couponToggle );
 			return;
 		}
 
-		var openTrigger = event.target.closest( '[data-reno-cart-open][role="button"]' );
+		var openTrigger = event.target.closest( '[data-shaped-cart-open][role="button"]' );
 		if ( openTrigger ) {
 			event.preventDefault();
 			open();
 			return;
 		}
 
-		var closeTrigger = event.target.closest( '[data-reno-cart-close][role="button"]' );
+		var closeTrigger = event.target.closest( '[data-shaped-cart-close][role="button"]' );
 		if ( closeTrigger ) {
 			event.preventDefault();
 			close();
@@ -649,17 +769,17 @@
 	} );
 
 	document.addEventListener( 'change', function ( event ) {
-		if ( ! event.target.classList.contains( 'reno-cart__qty-input' ) ) {
+		if ( ! event.target.classList.contains( 'shaped-cart__qty-input' ) ) {
 			return;
 		}
-		var item = event.target.closest( '.reno-cart__item' );
+		var item = event.target.closest( '.shaped-cart__item' );
 		var next = Math.max( 1, parseInt( event.target.value, 10 ) || 1 );
 		event.target.value = next;
-		var decreaseBtn = item.querySelector( '[data-reno-cart-qty-decrease]' );
+		var decreaseBtn = item.querySelector( '[data-shaped-cart-qty-decrease]' );
 		if ( decreaseBtn ) {
 			decreaseBtn.disabled = next <= 1;
 		}
-		updateItem( item.getAttribute( 'data-reno-cart-key' ), next );
+		updateItem( item.getAttribute( 'data-shaped-cart-key' ), next );
 	} );
 
 	// WooCommerce's classic AJAX add-to-cart fires this jQuery event on
@@ -697,7 +817,7 @@
 	// which only fires on success) and mark the drawer with this attribute
 	// — no form/click interception needed, so nothing about the add-to-cart
 	// flow itself is touched.
-	if ( root.hasAttribute( 'data-reno-cart-auto-open' ) ) {
+	if ( root.hasAttribute( 'data-shaped-cart-auto-open' ) ) {
 		open();
 	}
 } )();

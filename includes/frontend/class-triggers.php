@@ -3,13 +3,13 @@
  * Storefront cart triggers: the floating cart bubble and the menu cart
  * (shortcode + injected nav-menu item).
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart\Frontend;
+namespace ShapedPlugin\ShapedCart\Frontend;
 
-use RenoCart\Icons;
-use RenoCart\Settings\Settings_Repository;
+use ShapedPlugin\ShapedCart\Icons;
+use ShapedPlugin\ShapedCart\Settings\Settings_Repository;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -51,6 +51,9 @@ class Triggers {
 		$this->settings = $settings;
 
 		add_action( 'wp_footer', array( $this, 'render_bubble' ) );
+		add_shortcode( 'shaped_cart_menu', array( $this, 'render_menu_cart_shortcode' ) );
+		// Pre-rebrand (RenoCart) name. Kept permanently: it's saved in merchants'
+		// post content, widgets and page-builder data, which is never rewritten.
 		add_shortcode( 'reno_menu_cart', array( $this, 'render_menu_cart_shortcode' ) );
 		add_filter( 'wp_nav_menu_items', array( $this, 'inject_menu_cart' ), 10, 2 );
 	}
@@ -76,7 +79,7 @@ class Triggers {
 		$classes = array();
 		foreach ( array( 'desktop', 'tablet', 'mobile' ) as $device ) {
 			if ( ! in_array( $device, $visibility, true ) ) {
-				$classes[] = 'reno-cart-hide-' . $device;
+				$classes[] = 'shaped-cart-hide-' . $device;
 			}
 		}
 		return implode( ' ', $classes );
@@ -105,7 +108,7 @@ class Triggers {
 		$device_hide = $this->device_hide_classes( (array) $s['bubbleVisibility'] );
 
 		printf(
-			'<div id="reno-cart-bubble" class="reno-cart-bubble reno-cart-bubble--%1$s %2$s" role="button" tabindex="0" data-reno-cart-open="1" data-hide-empty="%3$s" aria-label="%4$s" style="display:%5$s">',
+			'<div id="shaped-cart-bubble" class="shaped-cart-bubble shaped-cart-bubble--%1$s %2$s" role="button" tabindex="0" data-shaped-cart-open="1" data-hide-empty="%3$s" aria-label="%4$s" style="display:%5$s">',
 			esc_attr( $s['bubblePosition'] ),
 			esc_attr( $device_hide ),
 			esc_attr( ! empty( $s['bubbleHideEmpty'] ) ? '1' : '0' ),
@@ -113,17 +116,17 @@ class Triggers {
 			$hide_empty ? 'none' : ''
 		);
 
-		echo Icons::svg( $s['bubbleIcon'], 'reno-cart-bubble__icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() sanitizes its return value via wp_kses() before returning.
+		echo Icons::svg( $s['bubbleIcon'], 'shaped-cart-bubble__icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() sanitizes its return value via wp_kses() before returning.
 
 		if ( ! empty( $s['bubbleShowCount'] ) ) {
-			printf( '<span class="reno-cart-bubble__count" data-reno-cart-count>%s</span>', esc_html( (string) $count ) );
+			printf( '<span class="shaped-cart-bubble__count" data-shaped-cart-count>%s</span>', esc_html( (string) $count ) );
 		}
 
 		echo '</div>';
 	}
 
 	/**
-	 * `[reno_menu_cart]` shortcode output.
+	 * `[shaped_cart_menu]` (and legacy `[reno_menu_cart]`) shortcode output.
 	 *
 	 * @return string
 	 */
@@ -150,7 +153,7 @@ class Triggers {
 			return $items;
 		}
 
-		return $items . '<li class="menu-item reno-cart-menu-item">' . $this->menu_cart_markup() . '</li>';
+		return $items . '<li class="menu-item shaped-cart-menu-item">' . $this->menu_cart_markup() . '</li>';
 	}
 
 	/**
@@ -175,18 +178,18 @@ class Triggers {
 
 		$count = WC()->cart->get_cart_contents_count();
 
-		$html = '<a href="' . esc_url( wc_get_cart_url() ) . '" class="reno-cart-menu-trigger" data-reno-cart-open="1" aria-label="' . esc_attr__( 'Open cart', 'reno-cart' ) . '">';
+		$html = '<a href="' . esc_url( wc_get_cart_url() ) . '" class="shaped-cart-menu-trigger" data-shaped-cart-open="1" aria-label="' . esc_attr__( 'Open cart', 'reno-cart' ) . '">';
 
-		$html .= '<span class="reno-cart-menu-trigger__icon-wrap">';
-		$html .= Icons::svg( $s['menuIconKey'], 'reno-cart-menu-trigger__icon' );
+		$html .= '<span class="shaped-cart-menu-trigger__icon-wrap">';
+		$html .= Icons::svg( $s['menuIconKey'], 'shaped-cart-menu-trigger__icon' );
 
 		if ( ! empty( $s['menuShowCount'] ) ) {
-			$html .= '<span class="reno-cart-menu-trigger__count" data-reno-cart-count>' . esc_html( (string) $count ) . '</span>';
+			$html .= '<span class="shaped-cart-menu-trigger__count" data-shaped-cart-count>' . esc_html( (string) $count ) . '</span>';
 		}
 		$html .= '</span>';
 
 		if ( ! empty( $s['menuShowTotal'] ) ) {
-			$html .= wp_kses( '<span class="reno-cart-menu-trigger__total" data-reno-cart-total>' . WC()->cart->get_cart_subtotal() . '</span>', self::html_allowlist() );
+			$html .= wp_kses( '<span class="shaped-cart-menu-trigger__total" data-shaped-cart-total>' . WC()->cart->get_cart_subtotal() . '</span>', self::html_allowlist() );
 		}
 
 		$html .= '</a>';

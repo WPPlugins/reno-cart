@@ -1,15 +1,15 @@
 /**
- * REST client for the RenoCart admin app.
+ * REST client for the ShapedCart admin app.
  */
 import apiFetch from '@wordpress/api-fetch';
 
-const cfg = window.renoCartAdmin || {};
+const cfg = window.shapedCartAdmin || {};
 
 if ( cfg.nonce ) {
 	apiFetch.use( apiFetch.createNonceMiddleware( cfg.nonce ) );
 }
 
-const ROOT = ( cfg.restRoot || '/wp-json/reno-cart/v1/' ).replace( /\/$/, '' );
+const ROOT = ( cfg.restRoot || '/wp-json/shaped-cart/v1/' ).replace( /\/$/, '' );
 
 function call( path, opts = {} ) {
 	return apiFetch( { url: ROOT + path, ...opts } );

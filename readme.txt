@@ -1,12 +1,12 @@
-=== RenoCart – WooCommerce Side Cart, Mini Cart & Floating Cart ===
+=== ShapedCart – WooCommerce Side Cart, Mini Cart & Floating Cart ===
 Contributors: shapedplugin, rubel_miah, khalilu, shamimmiashuhagh
 Tags: woocommerce side cart, mini cart, cart drawer, floating cart, popup cart
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 8.0
-WC tested up to: 11.1.0
-Stable tag: 0.1.0
+WC tested up to: 11.1.2
+Stable tag: 0.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,13 +14,13 @@ A fast WooCommerce side cart plugin that makes shopping faster and easier. Side 
 
 == Description ==
 
-RenoCart is a WooCommerce side cart plugin that replaces your default cart page with a fast, smooth slide-out cart drawer or popup cart. Shoppers add, update, and remove products right where they are — no redirect, no page reload, no lost momentum.
+ShapedCart is a WooCommerce side cart plugin that replaces your default cart page with a fast, smooth slide-out cart drawer or popup cart. Shoppers add, update, and remove products right where they are — no redirect, no page reload, no lost momentum.
 
 You also get a floating cart button on every page and a menu cart trigger for your theme header, so the cart is always one tap away.
 
 And it’s genuinely free. There’s no Pro version and no locked settings — the plugin you install is the whole plugin. Every feature below is yours to use from the start.
 
-https://www.youtube.com/watch?v=GK_0qTAxJE8
+https://www.youtube.com/watch?v=hADxoLE2yq4
 
 ### Why your store needs a WooCommerce side cart
 
@@ -31,9 +31,9 @@ The default WooCommerce cart page kills momentum. A shopper clicks Add to cart, 
 * **A faster path to checkout** — fewer clicks and less friction between adding a product and reaching checkout.
 * **Fewer abandoned carts** — momentum is never broken by a sudden page change.
 
-### What makes RenoCart different
+### What makes ShapedCart different
 
-Most WooCommerce side carts look alike until you install them — then the friction, the paywalls, and the bloat show up. RenoCart is built on a different set of commitments:
+Most WooCommerce side carts look alike until you install them — then the friction, the paywalls, and the bloat show up. ShapedCart is built on a different set of commitments:
 
 * **Everything free** — no Pro version and no locked settings. Every feature is included, out of the box: the floating cart, menu cart, popup cart, coupon field, shipping, savings badge, and styling controls.
 * **Live in seconds** — activate the plugin and your side cart is already working with sensible defaults. Adjust the heading, colours, and triggers whenever you like — no setup wizard to sit through, no code to touch.
@@ -52,7 +52,7 @@ Most WooCommerce side carts look alike until you install them — then the frict
 
 **Floating Cart Button With Count Badge** — A cart bubble stays pinned in any corner or mid-edge with a live count badge, so the cart is always one tap away. Fine-tune its offsets, hide it when the cart is empty, keep it off specific pages, and choose which devices see it.
 
-**Menu Cart Trigger & Shortcode** — Add a cart icon straight into any navigation menu, complete with a count badge and an optional running total. Need it somewhere else? Drop the [reno_menu_cart] shortcode anywhere on your site.
+**Menu Cart Trigger & Shortcode** — Add a cart icon straight into any navigation menu, complete with a count badge and an optional running total. Need it somewhere else? Drop the [shaped_cart_menu] shortcode anywhere on your site.
 
 **Every Product Detail in the Cart** — Each item shows its variation attributes and, when a product is on sale, its original price struck through beside a savings badge in either a percentage or an amount.
 
@@ -68,11 +68,11 @@ Most WooCommerce side carts look alike until you install them — then the frict
 
 **Customizable Empty Cart State** — An empty cart is an invitation, not a dead end. Write your own heading, message, and button so shoppers always have somewhere inviting to go next.
 
-**Translation-Ready & GDPR Friendly** — Every string is translatable and works with WPML, Polylang, TranslatePress, and Loco Translate. RenoCart collects no personal data from your shoppers.
+**Translation-Ready & GDPR Friendly** — Every string is translatable and works with WPML, Polylang, TranslatePress, and Loco Translate. ShapedCart collects no personal data from your shoppers.
 
 **Full Styling Controls** — A dedicated Style tab for both the side cart and the floating cart. Match colours, buttons, and typography to your brand without touching a line of code.
 
-### Who can benefit from RenoCart?
+### Who can benefit from ShapedCart?
 
 * **WooCommerce store owners** who want to retire the default cart page and give shoppers a modern, conversion-ready side cart that keeps them on the page.
 * **Conversion-focused businesses** looking to lift average order value and cut cart abandonment with an instant drawer and an always-visible floating cart.
@@ -88,14 +88,24 @@ Most WooCommerce side carts look alike until you install them — then the frict
 
 == Screenshots ==
 1. Side Cart
-2. Slide Cart (General Settings)
-3. Slide Cart (Style)
-4. Floating & Menu Cart (General Settings)
-5. Floating & Menu Cart (Style)
-6. Settings
+2. Centre Modal
+3. Mobile View
+4. Slide Cart (General Settings)
+5. Slide Cart (Style)
+6. Floating & Menu Cart (General Settings)
+7. Floating & Menu Cart (Style)
+8. Settings
 
 
 == Changelog ==
+
+= Version 0.2.0 =
+* New: RenoCart is now ShapedCart — same plugin, new name. Your settings carry over automatically when you update.
+* New: Show Custom Details option — displays cart item data added by product add-on, personalisation and gift-message plugins (via the standard woocommerce_get_item_data filter) under the product name, matching the WooCommerce Cart block. Also works with add-ons that only show their fields on the cart page.
+* Fix: The Show Variation Attributes setting was ignored after the cart updated without a page reload.
+* Fix: Variation attributes (e.g. Color and Size) ran together without the " / " separator after the cart updated without a page reload.
+* Dev: The menu cart shortcode is now [shaped_cart_menu]. The old [reno_menu_cart] shortcode keeps working.
+* Dev: CSS classes, CSS custom properties and data attributes now use the shaped-cart prefix instead of reno-cart (for example .shaped-cart__panel and --shaped-cart-accent). Update any custom CSS that targets the old names.
 
 = Version 0.1.0 – Sep 09, 2026 =
 * First Release

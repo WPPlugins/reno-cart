@@ -1,20 +1,20 @@
 <?php
 /**
- * Single source of truth for reading and writing RenoCart's settings.
+ * Single source of truth for reading and writing ShapedCart's settings.
  *
  * Every other class reads settings through `get()` and the REST controller is
  * the only caller of `save()` — nothing else in the plugin touches
  * `get_option()`/`update_option()` for this option directly.
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart\Settings;
+namespace ShapedPlugin\ShapedCart\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Reads, validates, and persists the `reno_cart_settings` option.
+ * Reads, validates, and persists the `shaped_cart_settings` option.
  */
 class Settings_Repository {
 
@@ -26,7 +26,7 @@ class Settings_Repository {
 	 */
 	public function get() {
 		$defaults = Settings_Schema::defaults();
-		$saved    = get_option( RENO_CART_OPTION, array() );
+		$saved    = get_option( SHAPED_CART_OPTION, array() );
 
 		if ( ! is_array( $saved ) ) {
 			$saved = array();
@@ -124,7 +124,7 @@ class Settings_Repository {
 				$value = sanitize_hex_color( $raw );
 				return null === $value
 					? new \WP_Error(
-						'reno_cart_invalid_color',
+						'shaped_cart_invalid_color',
 						sprintf(
 						/* translators: %s: field key */
 							__( '"%s" must be a valid hex color.', 'reno-cart' ),
@@ -142,7 +142,7 @@ class Settings_Repository {
 				// rather than failing the whole save over one field.
 				if ( ! preg_match( '/^(-?\d+(?:\.\d+)?)(px|%|em|rem)?$/', $raw, $match ) ) {
 					return new \WP_Error(
-						'reno_cart_invalid_dimension',
+						'shaped_cart_invalid_dimension',
 						sprintf(
 						/* translators: %s: field key */
 							__( '"%s" must be a number, optionally followed by a unit (px, %%, em, or rem).', 'reno-cart' ),
@@ -156,7 +156,7 @@ class Settings_Repository {
 
 				if ( ! in_array( $unit, $field['units'], true ) ) {
 					return new \WP_Error(
-						'reno_cart_invalid_dimension_unit',
+						'shaped_cart_invalid_dimension_unit',
 						sprintf(
 						/* translators: 1: unit, 2: field key */
 							__( '"%1$s" is not an allowed unit for "%2$s".', 'reno-cart' ),
@@ -195,7 +195,7 @@ class Settings_Repository {
 				$term_id = absint( $value );
 				if ( $term_id <= 0 || ! term_exists( $term_id, 'nav_menu' ) ) {
 					return new \WP_Error(
-						'reno_cart_invalid_menu',
+						'shaped_cart_invalid_menu',
 						sprintf(
 						/* translators: %s: field key */
 							__( '"%s" must be an existing menu.', 'reno-cart' ),
@@ -208,7 +208,7 @@ class Settings_Repository {
 			case 'enum':
 				if ( ! in_array( $raw, $field['enum'], true ) ) {
 					return new \WP_Error(
-						'reno_cart_invalid_enum',
+						'shaped_cart_invalid_enum',
 						sprintf(
 						/* translators: %s: field key */
 							__( '"%s" is not one of the allowed values.', 'reno-cart' ),
@@ -221,7 +221,7 @@ class Settings_Repository {
 			case 'enum_list':
 				if ( ! is_array( $raw ) ) {
 					return new \WP_Error(
-						'reno_cart_invalid_list',
+						'shaped_cart_invalid_list',
 						sprintf(
 						/* translators: %s: field key */
 							__( '"%s" must be a list.', 'reno-cart' ),
@@ -234,7 +234,7 @@ class Settings_Repository {
 					$item = sanitize_key( (string) $item );
 					if ( ! in_array( $item, $field['enum'], true ) ) {
 						return new \WP_Error(
-							'reno_cart_invalid_list_item',
+							'shaped_cart_invalid_list_item',
 							sprintf(
 							/* translators: 1: list item, 2: field key */
 								__( '"%1$s" is not an allowed value for "%2$s".', 'reno-cart' ),
@@ -262,7 +262,7 @@ class Settings_Repository {
 		$current = $this->get();
 		$merged  = array_merge( $current, $values );
 
-		update_option( RENO_CART_OPTION, $merged, false );
+		update_option( SHAPED_CART_OPTION, $merged, false );
 
 		return $this->get();
 	}
@@ -273,7 +273,7 @@ class Settings_Repository {
 	 * @return array<string, mixed>
 	 */
 	public function reset() {
-		delete_option( RENO_CART_OPTION );
+		delete_option( SHAPED_CART_OPTION );
 
 		return $this->get();
 	}
@@ -282,6 +282,6 @@ class Settings_Repository {
 	 * Delete the settings option entirely (used by uninstall.php).
 	 */
 	public static function delete() {
-		delete_option( RENO_CART_OPTION );
+		delete_option( SHAPED_CART_OPTION );
 	}
 }

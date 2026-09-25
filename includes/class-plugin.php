@@ -2,10 +2,10 @@
 /**
  * Main plugin bootstrap: singleton + autoloader.
  *
- * @package RenoCart
+ * @package ShapedCart
  */
 
-namespace RenoCart;
+namespace ShapedPlugin\ShapedCart;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -45,7 +45,7 @@ final class Plugin {
 	/**
 	 * PSR-4-ish autoloader.
 	 *
-	 * Maps `RenoCart\Settings\Settings_Repository` to
+	 * Maps `ShapedPlugin\ShapedCart\Settings\Settings_Repository` to
 	 * `includes/settings/class-settings-repository.php`.
 	 *
 	 * @param string $class Fully-qualified class name.
@@ -60,7 +60,7 @@ final class Plugin {
 		$class_nm = array_pop( $parts );
 
 		$file = 'class-' . str_replace( '_', '-', strtolower( $class_nm ) ) . '.php';
-		$path = RENO_CART_DIR . 'includes/';
+		$path = SHAPED_CART_DIR . 'includes/';
 
 		if ( $parts ) {
 			$path .= strtolower( implode( '/', $parts ) ) . '/';
@@ -78,12 +78,9 @@ final class Plugin {
 	 */
 	private function boot() {
 
-		// Catches updates applied by WordPress's own updater, which never
-		// fires register_activation_hook() the way a manual reactivation
-		// does.
-		if ( is_admin() ) {
-			Install::sync_current_version();
-		}
+		// First, so everything below reads updated data. Runs on every
+		// request type and also records the current version; see Migrations.
+		Migrations::run();
 
 		$settings = new Settings\Settings_Repository();
 
@@ -97,5 +94,10 @@ final class Plugin {
 		new Frontend\Drawer_Renderer( $settings );
 		new Frontend\Triggers( $settings );
 		new Frontend\Assets( $settings );
+
+		// Cart-page context for add-ons that only emit item data on is_cart().
+		// Registered unconditionally: it also has to run on drawer.js's Store
+		// API (REST) requests, not just on storefront page loads.
+		new Frontend\Item_Data_Context();
 	}
 }
