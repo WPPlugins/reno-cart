@@ -9,6 +9,7 @@
 
 namespace ShapedPlugin\ShapedCart\Frontend;
 
+use Automattic\WooCommerce\StoreApi\Schemas\V1\CartItemSchema;
 use ShapedPlugin\ShapedCart\Icons;
 use ShapedPlugin\ShapedCart\Settings\Settings_Repository;
 
@@ -72,6 +73,110 @@ class Drawer_Renderer {
 
 		add_action( 'wp_footer', array( $this, 'render' ) );
 		add_action( 'woocommerce_add_to_cart', array( $this, 'mark_added_to_cart' ) );
+		add_action( 'template_redirect', array( $this, 'keep_cart_pages_out_of_shared_caches' ) );
+
+		// Store API extension data must be registered once WooCommerce
+		// Blocks has loaded, which may already have happened by now.
+		if ( did_action( 'woocommerce_blocks_loaded' ) ) {
+			$this->register_store_api_data();
+		} else {
+			add_action( 'woocommerce_blocks_loaded', array( $this, 'register_store_api_data' ) );
+		}
+	}
+
+	/**
+	 * The drawer and triggers print the visitor's cart into the page, so a
+	 * page rendered for a non-empty cart must never be stored by a full-page
+	 * cache (Breeze, Varnish, Cloudflare) and replayed to other visitors.
+	 * WooCommerce itself only does this for the cart/checkout/account pages
+	 * (and wherever its Mini-Cart block renders), which leaves product and
+	 * shop pages exposed on classic themes.
+	 */
+	public function keep_cart_pages_out_of_shared_caches() {
+		$settings = $this->settings->get();
+
+		if ( empty( $settings['enabled'] ) || ! function_exists( 'WC' ) || ! WC()->cart || WC()->cart->is_empty() ) {
+			return;
+		}
+
+		wc_maybe_define_constant( 'DONOTCACHEPAGE', true );
+
+		add_filter( 'nocache_headers', array( $this, 'allow_bfcache_for_guests' ) );
+		nocache_headers();
+		remove_filter( 'nocache_headers', array( $this, 'allow_bfcache_for_guests' ) );
+	}
+
+	/**
+	 * Drop `no-store` from the no-cache headers for logged-out visitors, as
+	 * WooCommerce does on its own cart/checkout pages. `private, no-cache`
+	 * already keeps shared caches from storing the page (and DONOTCACHEPAGE
+	 * covers caching plugins); `no-store` would only stop the browser's
+	 * back/forward cache, whose restores drawer.js resyncs on `pageshow`.
+	 *
+	 * @param array<string, string> $headers No-cache header names and values.
+	 * @return array<string, string>
+	 */
+	public function allow_bfcache_for_guests( $headers ) {
+		if ( is_user_logged_in() || empty( $headers['Cache-Control'] ) ) {
+			return $headers;
+		}
+
+		$directives               = preg_split( '/\s*,\s*/', trim( $headers['Cache-Control'] ) );
+		$headers['Cache-Control'] = implode( ', ', array_diff( $directives, array( 'no-store' ) ) );
+
+		return $headers;
+	}
+
+	/**
+	 * Add the low-stock badge to every Store API cart item (under
+	 * `extensions['shaped-cart']`), so drawer.js can render it after a cart
+	 * update the same way the server does on page load.
+	 */
+	public function register_store_api_data() {
+		if ( ! function_exists( 'woocommerce_store_api_register_endpoint_data' ) ) {
+			return;
+		}
+
+		woocommerce_store_api_register_endpoint_data(
+			array(
+				'endpoint'        => CartItemSchema::IDENTIFIER,
+				'namespace'       => 'shaped-cart',
+				'data_callback'   => array( $this, 'store_api_item_data' ),
+				'schema_callback' => array( $this, 'store_api_item_schema' ),
+				'schema_type'     => ARRAY_A,
+			)
+		);
+	}
+
+	/**
+	 * Store API data for one cart item.
+	 *
+	 * @param array $cart_item Cart item data.
+	 * @return array{stock_badge: string}
+	 */
+	public function store_api_item_data( $cart_item ) {
+		$settings = $this->settings->get();
+		$product  = isset( $cart_item['data'] ) ? $cart_item['data'] : null;
+
+		return array(
+			'stock_badge' => ! empty( $settings['enabled'] ) && $product instanceof \WC_Product ? $this->stock_badge_text( $settings, $product ) : '',
+		);
+	}
+
+	/**
+	 * Store API schema for store_api_item_data().
+	 *
+	 * @return array
+	 */
+	public function store_api_item_schema() {
+		return array(
+			'stock_badge' => array(
+				'description' => __( 'Low-stock badge text, or an empty string when none applies.', 'reno-cart' ),
+				'type'        => 'string',
+				'context'     => array( 'view', 'edit' ),
+				'readonly'    => true,
+			),
+		);
 	}
 
 	/**
@@ -103,7 +208,7 @@ class Drawer_Renderer {
 		$is_empty   = WC()->cart->is_empty();
 
 		?>
-		<div id="shaped-cart" class="shaped-cart <?php echo esc_attr( $side_class ); ?>" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="shaped-cart-heading" <?php echo $auto_open ? 'data-shaped-cart-auto-open="1"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
+		<div id="shaped-cart" class="shaped-cart <?php echo esc_attr( $side_class ); ?>" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="shaped-cart-heading" data-shaped-cart-hash="<?php echo esc_attr( WC()->cart->get_cart_hash() ); ?>" <?php echo $auto_open ? 'data-shaped-cart-auto-open="1"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
 			<div class="shaped-cart__overlay" data-shaped-cart-close="1"></div>
 			<div class="shaped-cart__panel" role="document">
 				<?php $this->render_header( $settings ); ?>
@@ -115,7 +220,7 @@ class Drawer_Renderer {
 				</div>
 				<?php $this->render_footer( $settings, $is_empty ); ?>
 			</div>
-			<div class="shaped-cart__live" aria-live="polite" role="status"></div>
+			<div class="shaped-cart__live screen-reader-text" aria-live="polite" role="status"></div>
 		</div>
 		<?php
 	}
@@ -411,17 +516,33 @@ class Drawer_Renderer {
 	 * @param \WC_Product $product Product.
 	 */
 	private function render_item_stock_badge( array $s, \WC_Product $product ) {
-		if ( empty( $s['prodLowStock'] ) || ! $product->managing_stock() ) {
+		$text = $this->stock_badge_text( $s, $product );
+		if ( '' === $text ) {
 			return;
+		}
+
+		echo '<div class="shaped-cart__item-stock">' . esc_html( $text ) . '</div>';
+	}
+
+	/**
+	 * Low-stock badge text for one product, or '' when none applies. Shared
+	 * by the page render and the Store API data drawer.js renders from.
+	 *
+	 * @param array       $s       Effective settings.
+	 * @param \WC_Product $product Cart item product.
+	 * @return string
+	 */
+	private function stock_badge_text( array $s, \WC_Product $product ) {
+		if ( empty( $s['prodLowStock'] ) || ! $product->managing_stock() ) {
+			return '';
 		}
 
 		$stock = $product->get_stock_quantity();
 		if ( null === $stock || $stock <= 0 || $stock > (int) $s['stockThreshold'] ) {
-			return;
+			return '';
 		}
 
-		$text = str_replace( '{qty}', (string) $stock, $s['stockText'] );
-		echo '<div class="shaped-cart__item-stock">' . esc_html( $text ) . '</div>';
+		return str_replace( '{qty}', (string) $stock, $s['stockText'] );
 	}
 
 	/**

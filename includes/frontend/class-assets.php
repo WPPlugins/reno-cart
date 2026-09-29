@@ -79,10 +79,19 @@ class Assets {
 					'shippingLabel' => $s['shippingLabel'],
 					'undoWindow'    => 0,
 					'i18n'          => array(
-						'itemAdded'    => __( '{name} added to your cart.', 'reno-cart' ),
-						'itemRemoved'  => __( 'Item removed from your cart.', 'reno-cart' ),
-						'error'        => __( 'Something went wrong. Please try again.', 'reno-cart' ),
-						'shippingFree' => __( 'Free!', 'reno-cart' ),
+						'itemAdded'        => __( '{name} added to your cart.', 'reno-cart' ),
+						'itemRemoved'      => __( 'Item removed from your cart.', 'reno-cart' ),
+						'error'            => __( 'Something went wrong. Please try again.', 'reno-cart' ),
+						'shippingFree'     => __( 'Free!', 'reno-cart' ),
+						// Same strings as the server-rendered drawer markup.
+						'removeItem'       => __( 'Remove item', 'reno-cart' ),
+						'quantity'         => __( 'Quantity', 'reno-cart' ),
+						'decreaseQuantity' => __( 'Decrease quantity', 'reno-cart' ),
+						'increaseQuantity' => __( 'Increase quantity', 'reno-cart' ),
+						'coupon'           => __( 'Coupon', 'reno-cart' ),
+						'removeCoupon'     => __( 'Remove coupon', 'reno-cart' ),
+						/* translators: Screen-reader announcement after a cart change. {count}: number of items in the cart. */
+						'itemsInCart'      => __( 'Items in cart: {count}', 'reno-cart' ),
 					),
 				)
 			) . ';',

@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 11.1.2
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -14,13 +14,15 @@ A fast WooCommerce side cart plugin that makes shopping faster and easier. Side 
 
 == Description ==
 
-ShapedCart is a WooCommerce side cart plugin that replaces your default cart page with a fast, smooth slide-out cart drawer or popup cart. Shoppers add, update, and remove products right where they are — no redirect, no page reload, no lost momentum.
+[__ShapedCart__](https://shapedcart.com) is a WooCommerce side cart plugin that replaces your default cart page with a fast, smooth slide-out cart drawer or popup cart. Shoppers add, update, and remove products right where they are — no redirect, no page reload, no lost momentum.
 
 You also get a floating cart button on every page and a menu cart trigger for your theme header, so the cart is always one tap away.
 
 And it’s genuinely free. There’s no Pro version and no locked settings — the plugin you install is the whole plugin. Every feature below is yours to use from the start.
 
 https://www.youtube.com/watch?v=hADxoLE2yq4
+
+[__Documentation__](https://docs.shapedcart.com/) | [__Support__](https://shapedcart.com/contact/)
 
 ### Why your store needs a WooCommerce side cart
 
@@ -86,6 +88,15 @@ Most WooCommerce side carts look alike until you install them — then the frict
 * HPOS (High-Performance Order Storage) compatible.
 
 
+== Frequently Asked Questions ==
+
+= Does ShapedCart work with page caching plugins? =
+
+Yes. While a shopper's cart has items, ShapedCart tells caching plugins not to store the page, and the cart checks the shopper's real cart when a page loads. So every shopper sees their own cart, even on cached pages. Most caching plugins, including WP Rocket, LiteSpeed Cache, Breeze, W3 Total Cache and WP Super Cache, respect this automatically.
+
+If your cache is set to ignore no-cache headers (for example, a Cloudflare "Cache Everything" rule with an Edge Cache TTL override), make it bypass the cache when the `woocommerce_items_in_cart` cookie is present. Otherwise a page showing one shopper's cart could be stored and served to other visitors. Purge the cache after changing this setting.
+
+
 == Screenshots ==
 1. Side Cart
 2. Centre Modal
@@ -98,6 +109,13 @@ Most WooCommerce side carts look alike until you install them — then the frict
 
 
 == Changelog ==
+
+= Version 0.2.1 =
+* Fix: With a full-page cache (Breeze, WP Rocket, Varnish, Cloudflare and similar), a cached page could show another visitor's cart, or an outdated cart. Pages are no longer cached while the cart has items, and the drawer now checks the real cart on page load and when you return to a page with the Back button. Clear your page cache after updating. Thanks to irenedakota for the report and patch.
+* Fix: The low-stock badge disappeared from cart items after the cart updated without a page reload.
+* Fix: On translated sites, the quantity and remove buttons, the coupon label and the screen-reader cart announcement switched to English after the cart updated without a page reload.
+* Fix: The screen-reader cart announcement ("Items in cart: 2") showed on screen while the drawer was open.
+* Fix: The Primary text color wasn't applied to the drawer heading ("Your cart") or the empty-cart heading on themes that set their own heading color, such as Astra.
 
 = Version 0.2.0 =
 * New: RenoCart is now ShapedCart — same plugin, new name. Your settings carry over automatically when you update.

@@ -20,6 +20,9 @@
 	var liveRegion = root.querySelector( '.shaped-cart__live' );
 	var lastFocused = null;
 	var currentNonce = cfg.nonce || '';
+	// Bumped on every Store API call, so a slow background resync can tell
+	// that a newer request (a cart action or refresh) started after it.
+	var requestSeq = 0;
 
 	/* ---------------------------------------------------------------- */
 	/* Store API helper                                                  */
@@ -33,10 +36,12 @@
 	 * @return {Promise<Object>} Parsed JSON response.
 	 */
 	function storeApi( path, body ) {
+		requestSeq++;
 		var url = ( cfg.storeApiRoot || '/wp-json/wc/store/v1/' ) + path;
 		var opts = {
 			method: body ? 'POST' : 'GET',
 			credentials: 'same-origin',
+			cache: 'no-store',
 			headers: {
 				'Content-Type': 'application/json',
 				Nonce: currentNonce,
@@ -274,9 +279,10 @@
 	 * Rebuild the drawer's item list, subtotal, coupons, and every trigger's
 	 * count badge from a Store API cart response.
 	 *
-	 * @param {Object} cart Store API `/cart` response.
+	 * @param {Object}  cart     Store API `/cart` response.
+	 * @param {boolean} [silent] Skip the live-region announcement.
 	 */
-	function renderCart( cart ) {
+	function renderCart( cart, silent ) {
 		var count = cart.items_count || 0;
 
 		document.querySelectorAll( '[data-shaped-cart-count]' ).forEach( function ( el ) {
@@ -328,6 +334,7 @@
 		}
 
 		if ( 0 === cart.items.length ) {
+			itemsWrap.innerHTML = '';
 			itemsWrap.hidden = true;
 			if ( emptyWrap ) {
 				emptyWrap.hidden = false;
@@ -365,12 +372,12 @@
 				row.className = 'shaped-cart__row shaped-cart__row--discount';
 				row.innerHTML =
 					'<div class="shaped-cart__coupon-chip-wrap">' +
-					'<span class="shaped-cart__coupon-static-label">Coupon</span>' +
+					'<span class="shaped-cart__coupon-static-label">' + escapeHtml( cfg.i18n.coupon ) + '</span>' +
 					'<span class="shaped-cart__coupon-chip">' +
 					'<span>' + escapeHtml( decodeEntities( coupon.code ) ) + '</span>' +
 					'<button type="button" class="shaped-cart__coupon-remove" data-shaped-cart-remove-coupon="' +
 					escapeHtml( decodeEntities( coupon.code ) ) +
-					'" aria-label="Remove coupon">&times;</button>' +
+					'" aria-label="' + escapeHtml( cfg.i18n.removeCoupon ) + '">&times;</button>' +
 					'</span>' +
 					'</div>' +
 					'<span class="shaped-cart__discount-amount">&minus; ' + wcPriceHtml( coupon.totals.total_discount, cart.totals ) + '</span>';
@@ -416,7 +423,9 @@
 			}
 		}
 
-		announce( count );
+		if ( ! silent ) {
+			announce( count );
+		}
 	}
 
 	/**
@@ -483,11 +492,19 @@
 
 		var itemData = false !== cfg.showItemData ? renderItemData( item.item_data ) : '';
 
+		// Server-computed with the plugin's own threshold/text settings (see
+		// Drawer_Renderer::store_api_item_data()), not Store API's
+		// low_stock_remaining, which uses WooCommerce's threshold.
+		var extension = ( item.extensions && item.extensions[ 'shaped-cart' ] ) || {};
+		var stockBadge = extension.stock_badge
+			? '<div class="shaped-cart__item-stock">' + escapeHtml( extension.stock_badge ) + '</div>'
+			: '';
+
 		return (
 			'<li class="shaped-cart__item" data-shaped-cart-key="' + escapeHtml( item.key ) + '">' +
 			'<div class="shaped-cart__item-media">' +
 			image +
-			'<button type="button" class="shaped-cart__item-remove" data-shaped-cart-remove aria-label="Remove item">' +
+			'<button type="button" class="shaped-cart__item-remove" data-shaped-cart-remove aria-label="' + escapeHtml( cfg.i18n.removeItem ) + '">' +
 			'<svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 1.5 8.5 8.5M8.5 1.5 1.5 8.5"></path></svg>' +
 			'</button>' +
 			'</div>' +
@@ -497,11 +514,12 @@
 			'</a>' +
 			variation +
 			itemData +
+			stockBadge +
 			'<div class="shaped-cart__item-controls">' +
-			'<div class="shaped-cart__qty" role="group" aria-label="Quantity">' +
-			'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-decrease aria-label="Decrease quantity"' + ( item.quantity <= 1 ? ' disabled' : '' ) + '>&minus;</button>' +
-			'<input type="number" inputmode="numeric" min="1" class="shaped-cart__qty-input" value="' + escapeHtml( item.quantity ) + '" aria-label="Quantity">' +
-			'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-increase aria-label="Increase quantity">+</button>' +
+			'<div class="shaped-cart__qty" role="group" aria-label="' + escapeHtml( cfg.i18n.quantity ) + '">' +
+			'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-decrease aria-label="' + escapeHtml( cfg.i18n.decreaseQuantity ) + '"' + ( item.quantity <= 1 ? ' disabled' : '' ) + '>&minus;</button>' +
+			'<input type="number" inputmode="numeric" min="1" class="shaped-cart__qty-input" value="' + escapeHtml( item.quantity ) + '" aria-label="' + escapeHtml( cfg.i18n.quantity ) + '">' +
+			'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-increase aria-label="' + escapeHtml( cfg.i18n.increaseQuantity ) + '">+</button>' +
 			'</div>' +
 			'</div>' +
 			'</div>' +
@@ -525,7 +543,7 @@
 	 */
 	function announce( count ) {
 		if ( liveRegion ) {
-			liveRegion.textContent = count + ' item' + ( 1 === count ? '' : 's' ) + ' in cart.';
+			liveRegion.textContent = cfg.i18n.itemsInCart.replace( '{count}', String( count ) );
 		}
 	}
 
@@ -536,6 +554,129 @@
 	 */
 	function refresh() {
 		return storeApi( 'cart' ).then( renderCart );
+	}
+
+	/* ---------------------------------------------------------------- */
+	/* Full-page cache / back-forward cache resync                       */
+	/* ---------------------------------------------------------------- */
+
+	/**
+	 * Read a cookie that isn't HttpOnly.
+	 *
+	 * @param {string} name Cookie name.
+	 * @return {string|null} Decoded value, or null when the cookie is unset.
+	 */
+	function readCookie( name ) {
+		var match = document.cookie.match( new RegExp( '(?:^|;\\s*)' + name + '=([^;]*)' ) );
+		return match ? decodeURIComponent( match[ 1 ] ) : null;
+	}
+
+	/**
+	 * Whether WooCommerce says this browser's cart has items (it sets this
+	 * cookie while the cart is non-empty).
+	 *
+	 * @return {boolean}
+	 */
+	function browserHasCartCookie() {
+		return null !== readCookie( 'woocommerce_items_in_cart' );
+	}
+
+	/**
+	 * Whether this page's markup shows a non-empty cart anywhere: drawer
+	 * items, or a non-zero count on the drawer header, bubble or menu cart.
+	 *
+	 * @return {boolean}
+	 */
+	function pageShowsItems() {
+		return !! root.querySelector( '.shaped-cart__item' ) || Array.prototype.some.call(
+			document.querySelectorAll( '[data-shaped-cart-count]' ),
+			function ( el ) {
+				return ( parseInt( el.textContent, 10 ) || 0 ) > 0;
+			}
+		);
+	}
+
+	/**
+	 * Whether the page was rendered from this browser's current cart: the
+	 * hash printed into the drawer matches WooCommerce's cart-hash cookie.
+	 * True for every normal, uncached page load, which then needs no request.
+	 *
+	 * @return {boolean}
+	 */
+	function pageMatchesCartCookie() {
+		var renderedHash = root.getAttribute( 'data-shaped-cart-hash' );
+		return !! renderedHash && renderedHash === readCookie( 'woocommerce_cart_hash' );
+	}
+
+	/**
+	 * Item keys, quantities and coupon codes as currently shown in the
+	 * drawer, in the same format as cartSignature().
+	 *
+	 * @return {string}
+	 */
+	function renderedCartSignature() {
+		var items = Array.prototype.map.call( root.querySelectorAll( '.shaped-cart__item' ), function ( item ) {
+			var qtyInput = item.querySelector( '.shaped-cart__qty-input' );
+			return item.getAttribute( 'data-shaped-cart-key' ) + ':' + ( qtyInput ? qtyInput.value : '' );
+		} );
+		var coupons = Array.prototype.map.call( root.querySelectorAll( '[data-shaped-cart-remove-coupon]' ), function ( button ) {
+			return button.getAttribute( 'data-shaped-cart-remove-coupon' );
+		} );
+		return items.join( '|' ) + '#' + coupons.join( '|' );
+	}
+
+	/**
+	 * Item keys, quantities and coupon codes of a Store API cart, in the same
+	 * format as renderedCartSignature().
+	 *
+	 * @param {Object} cart Store API `/cart` response.
+	 * @return {string}
+	 */
+	function cartSignature( cart ) {
+		var items = cart.items.map( function ( item ) {
+			return item.key + ':' + item.quantity;
+		} );
+		var coupons = ( cart.coupons || [] ).map( function ( coupon ) {
+			return decodeEntities( coupon.code );
+		} );
+		return items.join( '|' ) + '#' + coupons.join( '|' );
+	}
+
+	/**
+	 * The drawer is server-rendered, so a page served from Varnish,
+	 * Cloudflare, or the browser's back-forward cache can show a stale cart,
+	 * or another visitor's. Re-read the real cart and re-render only when it
+	 * differs, so an already-correct drawer isn't rebuilt under the visitor.
+	 *
+	 * @param {boolean} [force] Skip the cart-hash check. Used on back/forward
+	 *                          cache restores: Store API cart changes don't
+	 *                          update WooCommerce's cart-hash cookie, so it
+	 *                          can still match a page that has gone stale.
+	 */
+	function syncWithServerCart( force ) {
+		// Empty cart and nothing shown: no request, and no session created.
+		if ( ! browserHasCartCookie() && ! pageShowsItems() ) {
+			return;
+		}
+		if ( ! force && pageMatchesCartCookie() ) {
+			return;
+		}
+
+		var request = storeApi( 'cart' );
+		var seq = requestSeq;
+
+		request
+			.then( function ( cart ) {
+				// A cart action or refresh started meanwhile renders a newer
+				// cart than this snapshot; don't overwrite it.
+				if ( seq !== requestSeq ) {
+					return;
+				}
+				if ( cartSignature( cart ) !== renderedCartSignature() ) {
+					renderCart( cart, true );
+				}
+			} )
+			.catch( function () {} );
 	}
 
 	/* ---------------------------------------------------------------- */
@@ -820,4 +961,12 @@
 	if ( root.hasAttribute( 'data-shaped-cart-auto-open' ) ) {
 		open();
 	}
+
+	syncWithServerCart();
+
+	window.addEventListener( 'pageshow', function ( event ) {
+		if ( event.persisted ) {
+			syncWithServerCart( true );
+		}
+	} );
 } )();

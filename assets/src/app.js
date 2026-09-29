@@ -20,9 +20,7 @@ const SCREEN_TITLES = {
 
 /**
  * The "?" help button in the header and its dropdown — documentation
- * points at the plugin's own bundled readme, support points at the real
- * GitHub repository (both genuine destinations; no external doc site or
- * support desk exists for this plugin yet to link to instead).
+ * points at the ShapedCart docs site, support at ShapedPlugin's ticket form.
  */
 function HelpMenu() {
 	const [ open, setOpen ] = useState( false );
@@ -54,7 +52,7 @@ function HelpMenu() {
 		{
 			label: __( 'Documentation', 'reno-cart' ),
 			icon: 'dashicons-media-document',
-			href: ( admin.pluginUrl || '' ) + 'readme.txt',
+			href: 'https://docs.shapedcart.com/',
 		},
 		{
 			label: __( 'Support', 'reno-cart' ),
