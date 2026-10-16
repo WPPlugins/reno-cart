@@ -71,6 +71,7 @@ class Assets {
 					'autoOpen'      => ! empty( $s['autoOpen'] ),
 					'showVariation' => ! empty( $s['prodShowVariation'] ),
 					'showItemData'  => ! empty( $s['prodShowItemData'] ),
+					'showQty'       => ! empty( $s['prodShowQty'] ),
 					'showRegular'   => ! empty( $s['showRegular'] ),
 					'prodSavings'   => ! empty( $s['prodSavings'] ),
 					'savingsText'   => $s['savingsText'],

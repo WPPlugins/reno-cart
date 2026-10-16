@@ -87,6 +87,12 @@ function DrawerCard( { values: v, set, icons } ) {
 						onChange={ ( val ) => set( 'prodShowItemData', val ) }
 					/>
 					<Toggle
+						label={ __( 'Show quantity selector', 'reno-cart' ) }
+						help={ __( 'Turn off if you sell one-of-a-kind items. Products set to "Sold individually" never show it.', 'reno-cart' ) }
+						checked={ v.prodShowQty }
+						onChange={ ( val ) => set( 'prodShowQty', val ) }
+					/>
+					<Toggle
 						label={ __( 'Show low stock badge', 'reno-cart' ) }
 						help={ __( 'Adds a badge to items running low, for products that track stock.', 'reno-cart' ) }
 						checked={ v.prodLowStock }

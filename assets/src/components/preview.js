@@ -172,11 +172,13 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 												{ stockText }
 											</div>
 										) }
-										<div className="shaped-cart-pv-item-qty" style={ { borderColor: s.cartBorder, borderRadius: radius } }>
-											<button type="button" style={ { color: s.cartTextMuted } } aria-label="Decrease quantity" onClick={ () => bump( it, -1 ) }>−</button>
-											<span style={ { borderColor: s.cartBorder } }>{ qtyOf( it ) }</span>
-											<button type="button" style={ { color: s.cartTextMuted } } aria-label="Increase quantity" onClick={ () => bump( it, 1 ) }>+</button>
-										</div>
+										{ false !== s.prodShowQty && (
+											<div className="shaped-cart-pv-item-qty" style={ { borderColor: s.cartBorder, borderRadius: radius } }>
+												<button type="button" style={ { color: s.cartTextMuted } } aria-label="Decrease quantity" onClick={ () => bump( it, -1 ) }>−</button>
+												<span style={ { borderColor: s.cartBorder } }>{ qtyOf( it ) }</span>
+												<button type="button" style={ { color: s.cartTextMuted } } aria-label="Increase quantity" onClick={ () => bump( it, 1 ) }>+</button>
+											</div>
+										) }
 									</div>
 								</div>
 							);

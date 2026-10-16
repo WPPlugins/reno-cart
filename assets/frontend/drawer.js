@@ -15,6 +15,11 @@
 	}
 
 	var itemsWrap = root.querySelector( '.shaped-cart__body--items' );
+	// Only the list is rebuilt on a cart change. The extension area beside it
+	// belongs to whichever plugin filled it. A page cached before 0.3.0 has no
+	// list wrapper, and this file is served to it under the old version query
+	// string: rebuild the whole body there, as 0.2.x did.
+	var itemsList = root.querySelector( '.shaped-cart__items-list' ) || itemsWrap;
 	var emptyWrap = root.querySelector( '.shaped-cart__body--empty' );
 	var footerWrap = root.querySelector( '.shaped-cart__footer' );
 	var liveRegion = root.querySelector( '.shaped-cart__live' );
@@ -276,13 +281,36 @@
 	}
 
 	/**
+	 * Tell other scripts what the drawer just did. Dispatched on the drawer
+	 * root and bubbling, so a listener on `document` hears every one.
+	 *
+	 * @param {string} name     Event name, without the `shaped-cart:` prefix.
+	 * @param {Object} [detail] Event detail.
+	 */
+	function notify( name, detail ) {
+		root.dispatchEvent( new CustomEvent( 'shaped-cart:' + name, { bubbles: true, detail: detail || {} } ) );
+	}
+
+	/**
+	 * Re-render the drawer from a Store API cart response, then announce the
+	 * new cart as `shaped-cart:updated` with the response as `detail.cart`.
+	 *
+	 * @param {Object}  cart     Store API `/cart` response.
+	 * @param {boolean} [silent] Skip the live-region announcement.
+	 */
+	function renderCart( cart, silent ) {
+		paintCart( cart, silent );
+		notify( 'updated', { cart: cart } );
+	}
+
+	/**
 	 * Rebuild the drawer's item list, subtotal, coupons, and every trigger's
 	 * count badge from a Store API cart response.
 	 *
 	 * @param {Object}  cart     Store API `/cart` response.
 	 * @param {boolean} [silent] Skip the live-region announcement.
 	 */
-	function renderCart( cart, silent ) {
+	function paintCart( cart, silent ) {
 		var count = cart.items_count || 0;
 
 		document.querySelectorAll( '[data-shaped-cart-count]' ).forEach( function ( el ) {
@@ -329,12 +357,12 @@
 			}
 		} );
 
-		if ( ! itemsWrap ) {
+		if ( ! itemsWrap || ! itemsList ) {
 			return;
 		}
 
 		if ( 0 === cart.items.length ) {
-			itemsWrap.innerHTML = '';
+			itemsList.innerHTML = '';
 			itemsWrap.hidden = true;
 			if ( emptyWrap ) {
 				emptyWrap.hidden = false;
@@ -358,7 +386,7 @@
 			html += renderItem( item );
 		} );
 		html += '</ul>';
-		itemsWrap.innerHTML = html;
+		itemsList.innerHTML = html;
 
 		var couponsWrap = root.querySelector( '.shaped-cart__footer' );
 		if ( couponsWrap ) {
@@ -500,8 +528,22 @@
 			? '<div class="shaped-cart__item-stock">' + escapeHtml( extension.stock_badge ) + '</div>'
 			: '';
 
+		// Same rule as Drawer_Renderer::render_item_controls(): no stepper when
+		// the setting is off or the product is "Sold individually".
+		var controls = '';
+		if ( false !== cfg.showQty && ! item.sold_individually ) {
+			controls =
+				'<div class="shaped-cart__item-controls">' +
+				'<div class="shaped-cart__qty" role="group" aria-label="' + escapeHtml( cfg.i18n.quantity ) + '">' +
+				'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-decrease aria-label="' + escapeHtml( cfg.i18n.decreaseQuantity ) + '"' + ( item.quantity <= 1 ? ' disabled' : '' ) + '>&minus;</button>' +
+				'<input type="number" inputmode="numeric" min="1" class="shaped-cart__qty-input" value="' + escapeHtml( item.quantity ) + '" aria-label="' + escapeHtml( cfg.i18n.quantity ) + '">' +
+				'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-increase aria-label="' + escapeHtml( cfg.i18n.increaseQuantity ) + '">+</button>' +
+				'</div>' +
+				'</div>';
+		}
+
 		return (
-			'<li class="shaped-cart__item" data-shaped-cart-key="' + escapeHtml( item.key ) + '">' +
+			'<li class="shaped-cart__item" data-shaped-cart-key="' + escapeHtml( item.key ) + '" data-shaped-cart-qty="' + escapeHtml( item.quantity ) + '">' +
 			'<div class="shaped-cart__item-media">' +
 			image +
 			'<button type="button" class="shaped-cart__item-remove" data-shaped-cart-remove aria-label="' + escapeHtml( cfg.i18n.removeItem ) + '">' +
@@ -515,13 +557,7 @@
 			variation +
 			itemData +
 			stockBadge +
-			'<div class="shaped-cart__item-controls">' +
-			'<div class="shaped-cart__qty" role="group" aria-label="' + escapeHtml( cfg.i18n.quantity ) + '">' +
-			'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-decrease aria-label="' + escapeHtml( cfg.i18n.decreaseQuantity ) + '"' + ( item.quantity <= 1 ? ' disabled' : '' ) + '>&minus;</button>' +
-			'<input type="number" inputmode="numeric" min="1" class="shaped-cart__qty-input" value="' + escapeHtml( item.quantity ) + '" aria-label="' + escapeHtml( cfg.i18n.quantity ) + '">' +
-			'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-increase aria-label="' + escapeHtml( cfg.i18n.increaseQuantity ) + '">+</button>' +
-			'</div>' +
-			'</div>' +
+			controls +
 			'</div>' +
 			'<div class="shaped-cart__item-price">' +
 			'<div class="shaped-cart__item-price-row">' +
@@ -616,8 +652,10 @@
 	 */
 	function renderedCartSignature() {
 		var items = Array.prototype.map.call( root.querySelectorAll( '.shaped-cart__item' ), function ( item ) {
+			// The stepper is absent when the quantity selector is hidden, so
+			// fall back to the quantity on the item itself.
 			var qtyInput = item.querySelector( '.shaped-cart__qty-input' );
-			return item.getAttribute( 'data-shaped-cart-key' ) + ':' + ( qtyInput ? qtyInput.value : '' );
+			return item.getAttribute( 'data-shaped-cart-key' ) + ':' + ( qtyInput ? qtyInput.value : item.getAttribute( 'data-shaped-cart-qty' ) );
 		} );
 		var coupons = Array.prototype.map.call( root.querySelectorAll( '[data-shaped-cart-remove-coupon]' ), function ( button ) {
 			return button.getAttribute( 'data-shaped-cart-remove-coupon' );
@@ -687,6 +725,12 @@
 	 * Open the drawer as a modal dialog.
 	 */
 	function open() {
+		// Already open: an add from inside the drawer refreshes it and asks to
+		// open again, which must not move focus or forget what opened it.
+		if ( root.classList.contains( 'is-open' ) ) {
+			return;
+		}
+
 		lastFocused = document.activeElement;
 		root.classList.add( 'is-open' );
 		root.setAttribute( 'aria-hidden', 'false' );
@@ -697,12 +741,18 @@
 		if ( closeBtn ) {
 			closeBtn.focus();
 		}
+
+		notify( 'opened' );
 	}
 
 	/**
 	 * Close the drawer and return focus to whatever opened it.
 	 */
 	function close() {
+		if ( ! root.classList.contains( 'is-open' ) ) {
+			return;
+		}
+
 		root.classList.remove( 'is-open' );
 		root.setAttribute( 'aria-hidden', 'true' );
 		document.body.classList.remove( 'shaped-cart-locked' );
@@ -711,6 +761,8 @@
 		if ( lastFocused && typeof lastFocused.focus === 'function' ) {
 			lastFocused.focus();
 		}
+
+		notify( 'closed' );
 	}
 
 	/**

@@ -98,6 +98,10 @@ class Settings_Schema {
 				'type'    => 'bool',
 				'default' => true,
 			),
+			'prodShowQty'       => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
 			'prodLowStock'      => array(
 				'type'    => 'bool',
 				'default' => false,

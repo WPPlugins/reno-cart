@@ -213,7 +213,8 @@ class Drawer_Renderer {
 			<div class="shaped-cart__panel" role="document">
 				<?php $this->render_header( $settings ); ?>
 				<div class="shaped-cart__body shaped-cart__body--items" <?php echo $is_empty ? 'hidden' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
-					<?php $this->render_items( $settings ); ?>
+					<div class="shaped-cart__items-list"><?php $this->render_items( $settings ); ?></div>
+					<?php $this->render_after_items(); ?>
 				</div>
 				<div class="shaped-cart__body shaped-cart__body--empty" <?php echo $is_empty ? '' : 'hidden'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
 					<?php $this->render_empty( $settings ); ?>
@@ -268,6 +269,24 @@ class Drawer_Renderer {
 	}
 
 	/**
+	 * The extension area below the item list.
+	 *
+	 * Other plugins print into it through the `shaped_cart_after_items`
+	 * action. It sits inside the scrolling items body, so its content scrolls
+	 * with the items and is hidden with them while the cart is empty, but
+	 * outside the item list, which drawer.js rebuilds on every cart change:
+	 * whatever was printed here stays in the page for the plugin that printed
+	 * it to update. The area collapses while no child element is showing, so
+	 * an unused hook, stray whitespace or a consumer's `hidden` element takes
+	 * no space.
+	 */
+	private function render_after_items() {
+		?>
+		<div class="shaped-cart__after-items"><?php do_action( 'shaped_cart_after_items' ); ?></div>
+		<?php
+	}
+
+	/**
 	 * One cart line item.
 	 *
 	 * @param array  $s             Effective settings.
@@ -285,8 +304,9 @@ class Drawer_Renderer {
 		$image_html = $product->get_image( 'thumbnail' );
 
 		printf(
-			'<li class="shaped-cart__item" data-shaped-cart-key="%s">',
-			esc_attr( $cart_item_key )
+			'<li class="shaped-cart__item" data-shaped-cart-key="%s" data-shaped-cart-qty="%d">',
+			esc_attr( $cart_item_key ),
+			(int) $quantity
 		);
 
 		echo '<div class="shaped-cart__item-media">';
@@ -326,7 +346,7 @@ class Drawer_Renderer {
 		}
 
 		$this->render_item_stock_badge( $s, $product );
-		$this->render_item_controls( $quantity );
+		$this->render_item_controls( $s, $product, $quantity );
 
 		echo '</div>';
 
@@ -549,9 +569,18 @@ class Drawer_Renderer {
 	 * Quantity stepper for one item. Removal is the icon button on the
 	 * thumbnail — see render_item().
 	 *
-	 * @param int $quantity Current quantity.
+	 * Nothing renders when the "Show quantity selector" setting is off, or
+	 * the product is "Sold individually" (WooCommerce rejects any quantity
+	 * above 1 for it anyway).
+	 *
+	 * @param array       $s        Effective settings.
+	 * @param \WC_Product $product  Product.
+	 * @param int         $quantity Current quantity.
 	 */
-	private function render_item_controls( $quantity ) {
+	private function render_item_controls( array $s, \WC_Product $product, $quantity ) {
+		if ( empty( $s['prodShowQty'] ) || $product->is_sold_individually() ) {
+			return;
+		}
 		?>
 		<div class="shaped-cart__item-controls">
 			<div class="shaped-cart__qty" role="group" aria-label="<?php esc_attr_e( 'Quantity', 'reno-cart' ); ?>">

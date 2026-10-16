@@ -5,8 +5,8 @@ Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 8.0
-WC tested up to: 11.1.2
-Stable tag: 0.2.1
+WC tested up to: 11.2.1
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -60,7 +60,7 @@ Most WooCommerce side carts look alike until you install them — then the frict
 
 **Low-Stock Urgency Badge** — Add a badge that appears once stock drops to a threshold you set — an "Only 3 left" nudge that turns hesitation into a purchase, shown only on products that track stock.
 
-**Quantity Stepper with Undo** — Shoppers adjust quantities with a stepper or type a number directly, and if they remove something by mistake, a brief undo window lets them put it right — no frustration, no lost sale.
+**Quantity Stepper with Undo** — Shoppers adjust quantities with a stepper or type a number directly, and if they remove something by mistake, a brief undo window lets them put it right — no frustration, no lost sale. Selling one-of-a-kind items? Turn the stepper off.
 
 **Built-In Coupon Field** — Let shoppers apply discount codes without leaving the cart. Show the field open or tuck it into a collapsible link to save space, and word the heading, placeholder, and button however you like.
 
@@ -109,6 +109,12 @@ If your cache is set to ignore no-cache headers (for example, a Cloudflare "Cach
 
 
 == Changelog ==
+
+= Version 0.3.0 =
+* New: Show Quantity Selector option — turn off the quantity stepper on cart items, for stores that sell one-of-a-kind items. Products set to "Sold individually" never show it.
+* Dev: Other plugins can now add content inside the cart drawer, below the cart items, with the shaped_cart_after_items action. The drawer fires shaped-cart:updated, shaped-cart:opened and shaped-cart:closed events, and the SHAPED_CART_EXTENSION_API constant tells add-ons which version of this API is available.
+* Tested: WordPress 7.1.3 compatibility.
+* Tested: WooCommerce 11.2.1 compatibility.
 
 = Version 0.2.1 =
 * Fix: With a full-page cache (Breeze, WP Rocket, Varnish, Cloudflare and similar), a cached page could show another visitor's cart, or an outdated cart. Pages are no longer cached while the cart has items, and the drawer now checks the real cart on page load and when you return to a page with the Back button. Clear your page cache after updating. Thanks to irenedakota for the report and patch.

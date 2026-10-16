@@ -126,6 +126,14 @@
 .shaped-cart__body--empty{ display: flex; align-items: center; justify-content: center; }
 
 .shaped-cart__items{ list-style: none; margin: 0; padding: 0; }
+/* Filled by other plugins through the shaped_cart_after_items action.
+   Collapsed, margin and all, unless a child element is showing: stray
+   whitespace or a consumer's own `hidden` element must not leave a gap. */
+.shaped-cart__after-items{ margin-top: 16px; }
+.shaped-cart__after-items:not(:has(> :not([hidden]))){ display: none; }
+/* Browsers without :has() drop the rule above. Nothing hooked prints nothing
+   at all, so this still collapses the area on stores with no consumer. */
+.shaped-cart__after-items:empty{ display: none; }
 .shaped-cart__item{
 	display: flex;
 	gap: 12px;
