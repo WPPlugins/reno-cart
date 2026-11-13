@@ -5,8 +5,8 @@ Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 8.0
-WC tested up to: 11.2.1
-Stable tag: 0.3.0
+WC tested up to: 11.3
+Stable tag: 0.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -109,6 +109,10 @@ If your cache is set to ignore no-cache headers (for example, a Cloudflare "Cach
 
 
 == Changelog ==
+
+= Version 0.3.1 - Nov 13, 2026 =
+* Tested: WooCommerce 11.3.0 compatibility.
+* Tested: WordPress 7.1.4 compatibility.
 
 = Version 0.3.0 =
 * New: Show Quantity Selector option — turn off the quantity stepper on cart items, for stores that sell one-of-a-kind items. Products set to "Sold individually" never show it.

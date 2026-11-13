@@ -3,7 +3,7 @@
  * Plugin Name:       ShapedCart
  * Plugin URI:        https://shapedcart.com/
  * Description:       A fast, accessible slide-out cart drawer for WooCommerce, with a floating cart bubble and menu cart trigger.
- * Version:           0.3.0
+ * Version:           0.3.1
  * Author:            ShapedPlugin
  * Author URI:        https://shapedplugin.com
  * License:           GPLv2 or later
@@ -14,14 +14,14 @@
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
  * WC requires at least: 8.0
- * WC tested up to:   11.2.1
+ * WC tested up to:   11.3
  *
  * @package ShapedCart
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SHAPED_CART_VERSION', '0.3.0' );
+define( 'SHAPED_CART_VERSION', '0.3.1' );
 // The revision of the extension contract other plugins build on: the
 // `shaped_cart_after_items` action and the drawer's `shaped-cart:*` events.
 // Raised only when that contract changes, never for an ordinary release.
