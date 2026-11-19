@@ -1,11 +1,12 @@
 /**
  * Top-level admin app: loads settings, owns save/dirty state, and switches
- * between the Side Cart and Settings screens.
+ * between the Side Cart, Upsells and Settings screens.
  */
 import { useEffect, useState, useCallback, useRef, useLayoutEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { api, admin } from './api';
 import SideCartScreen from './screens/side-cart';
+import UpsellsScreen from './screens/upsells';
 import SettingsScreen from './screens/settings';
 import Preview from './components/preview';
 
@@ -15,6 +16,7 @@ function isEqual( a, b ) {
 
 const SCREEN_TITLES = {
 	cart: __( 'Side Cart', 'reno-cart' ),
+	upsells: __( 'Upsells', 'reno-cart' ),
 	settings: __( 'Settings', 'reno-cart' ),
 };
 
@@ -208,9 +210,11 @@ export default function App() {
 		);
 	}
 
-	const showPreview = previewOn && 'settings' !== screen;
+	const hasPreview = 'settings' !== screen;
+	const showPreview = previewOn && hasPreview;
 	const navItems = [
 		[ 'cart', __( 'Side Cart', 'reno-cart' ) ],
+		[ 'upsells', __( 'Upsells', 'reno-cart' ) ],
 		[ 'settings', __( 'Settings', 'reno-cart' ) ],
 	];
 
@@ -248,7 +252,7 @@ export default function App() {
 						<button type="button" className="shaped-cart-save-btn" disabled={ ! dirty || saving } onClick={ save }>
 							{ saving ? __( 'Saving…', 'reno-cart' ) : __( 'Save changes', 'reno-cart' ) }
 						</button>
-						{ 'cart' === screen && (
+						{ hasPreview && (
 							<button
 								type="button"
 								className={ 'shaped-cart-admin__icon-btn' + ( previewOn ? ' is-active' : '' ) }
@@ -286,6 +290,7 @@ export default function App() {
 							notify={ setToast }
 						/>
 					) }
+					{ 'upsells' === screen && <UpsellsScreen values={ values } set={ set } /> }
 					{ 'settings' === screen && (
 						<SettingsScreen values={ values } set={ set } onReset={ reset } />
 					) }
@@ -295,7 +300,8 @@ export default function App() {
 					<Preview
 						values={ values }
 						icons={ icons }
-						cartStep={ cartStep }
+						// Upsells show inside the drawer, never on the triggers.
+						cartStep={ 'upsells' === screen ? 'drawer' : cartStep }
 						device={ previewDevice }
 						setDevice={ setPreviewDevice }
 						pvState={ pvState }

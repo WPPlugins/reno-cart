@@ -6,7 +6,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.3.1
+Stable tag: 0.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -37,7 +37,7 @@ The default WooCommerce cart page kills momentum. A shopper clicks Add to cart, 
 
 Most WooCommerce side carts look alike until you install them — then the friction, the paywalls, and the bloat show up. ShapedCart is built on a different set of commitments:
 
-* **Everything free** — no Pro version and no locked settings. Every feature is included, out of the box: the floating cart, menu cart, popup cart, coupon field, shipping, savings badge, and styling controls.
+* **Everything free** — no Pro version and no locked settings. Every feature is included, out of the box: the floating cart, menu cart, popup cart, free shipping bar, coupon field, shipping, savings badge, and styling controls.
 * **Live in seconds** — activate the plugin and your side cart is already working with sensible defaults. Adjust the heading, colours, and triggers whenever you like — no setup wizard to sit through, no code to touch.
 * **Genuinely fast** — the cart opens the instant a shopper clicks, and adding or removing items updates the totals right away, with no page reload.
 * **Built on the WooCommerce Store API** — modern, reliable cart data instead of legacy hacks, so totals stay accurate and fast.
@@ -59,6 +59,8 @@ Most WooCommerce side carts look alike until you install them — then the frict
 **Every Product Detail in the Cart** — Each item shows its variation attributes and, when a product is on sale, its original price struck through beside a savings badge in either a percentage or an amount.
 
 **Low-Stock Urgency Badge** — Add a badge that appears once stock drops to a threshold you set — an "Only 3 left" nudge that turns hesitation into a purchase, shown only on products that track stock.
+
+**Free Shipping Progress Bar** — Show shoppers exactly how much more to spend for free shipping — "Spend $12 more to get free shipping" — with a progress bar that fills as they add to the cart, then switches to "Free shipping unlocked" once they get there. The goal comes straight from your WooCommerce shipping settings, so it always matches checkout, for every shipping zone and with coupons taken into account. Place it under the cart header or under the subtotal, and set your own wording, colours, and bar height.
 
 **Quantity Stepper with Undo** — Shoppers adjust quantities with a stepper or type a number directly, and if they remove something by mistake, a brief undo window lets them put it right — no frustration, no lost sale. Selling one-of-a-kind items? Turn the stepper off.
 
@@ -90,6 +92,12 @@ Most WooCommerce side carts look alike until you install them — then the frict
 
 == Frequently Asked Questions ==
 
+= Why don't I see the free shipping bar? =
+
+Turn it on under ShapedCart → Upsells. The bar takes its goal from WooCommerce: the minimum order amount of a Free shipping method in the shopper's shipping zone. To set one, go to WooCommerce → Settings → Shipping, edit the zone, and set the Free shipping method's "Free shipping requires…" to "A minimum order amount" (or "A minimum order amount OR a coupon").
+
+The bar stays hidden when there is nothing true to show: the shopper's zone has no Free shipping method with a minimum amount, shipping is already free for everyone, the cart holds only virtual products, or shipping is turned off in WooCommerce. The Upsells screen shows the goal it found, or tells you why the bar is hidden.
+
 = Does ShapedCart work with page caching plugins? =
 
 Yes. While a shopper's cart has items, ShapedCart tells caching plugins not to store the page, and the cart checks the shopper's real cart when a page loads. So every shopper sees their own cart, even on cached pages. Most caching plugins, including WP Rocket, LiteSpeed Cache, Breeze, W3 Total Cache and WP Super Cache, respect this automatically.
@@ -109,6 +117,10 @@ If your cache is set to ignore no-cache headers (for example, a Cloudflare "Cach
 
 
 == Changelog ==
+
+= Version 0.4.0 - Nov 19, 2026 =
+* New: Free shipping progress bar on a new Upsells screen. It shows how much more a shopper needs to spend for free shipping, and "Free shipping unlocked" once they get there, under the cart header or under the subtotal. The goal comes from your WooCommerce Free shipping method's minimum order amount for the shopper's shipping zone, with coupons taken into account.
+* Fix: In stores using a currency without decimals (such as JPY), cart prices showed 100 times too small after the cart updated without a page reload.
 
 = Version 0.3.1 - Nov 13, 2026 =
 * Tested: WooCommerce 11.3.0 compatibility.

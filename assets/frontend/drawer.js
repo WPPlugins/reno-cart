@@ -51,7 +51,9 @@
 				'Content-Type': 'application/json',
 				Nonce: currentNonce,
 				// Lets Item_Data_Context apply the cart-page context while the
-				// Store API collects item_data, for add-ons that gate on is_cart().
+				// Store API collects item_data, for add-ons that gate on is_cart(),
+				// and asks for the free shipping progress, which the server works
+				// out only for these requests (Drawer_Renderer::store_api_cart_data()).
 				'X-Shaped-Cart': '1',
 			},
 		};
@@ -87,7 +89,13 @@
 	 * @return {string}
 	 */
 	function formatNumber( amount, totals ) {
-		var minorUnit = totals.currency_minor_unit || 2;
+		// `|| 2` would turn a zero-decimal currency (JPY, KRW: minor unit 0)
+		// into a two-decimal one and show ¥1,200 as ¥12.00. Fall back to 2
+		// only when the field is missing.
+		var minorUnit = parseInt( totals.currency_minor_unit, 10 );
+		if ( isNaN( minorUnit ) ) {
+			minorUnit = 2;
+		}
 		var value = ( parseInt( amount, 10 ) || 0 ) / Math.pow( 10, minorUnit );
 		var formatted = value.toFixed( minorUnit ).replace(
 			'.',
@@ -357,6 +365,8 @@
 			}
 		} );
 
+		paintFreeShipping( cart );
+
 		if ( ! itemsWrap || ! itemsList ) {
 			return;
 		}
@@ -454,6 +464,72 @@
 		if ( ! silent ) {
 			announce( count );
 		}
+	}
+
+	// Settings_Repository::INLINE_TAG_PATTERN: the emphasis tags a free
+	// shipping label may use. Everything else in a label is text.
+	var INLINE_TAG_RE = /(<\/?(?:strong|b|em|i)\b[^>]*>)/i;
+
+	/**
+	 * Markup for a free shipping label — the twin of
+	 * Settings_Repository::inline_html_markup(): emphasis tags kept bare,
+	 * all other text escaped. Like esc_html(), an entity the merchant typed
+	 * ("&amp;") is not escaped a second time: each text part is decoded first,
+	 * with "<" protected so the parse can't treat it as a tag, inside an
+	 * inert <template>.
+	 *
+	 * @param {string} label Label setting (already sanitized on save).
+	 * @return {string}
+	 */
+	function inlineHtml( label ) {
+		return String( label == null ? '' : label )
+			.split( INLINE_TAG_RE )
+			.map( function ( part, i ) {
+				if ( i % 2 ) {
+					var tag = /^<(\/?)([a-z]+)/i.exec( part );
+					return '<' + tag[ 1 ] + tag[ 2 ].toLowerCase() + '>';
+				}
+				var tpl = document.createElement( 'template' );
+				tpl.innerHTML = part.replace( /</g, '&lt;' );
+				return escapeHtml( tpl.content.textContent );
+			} )
+			.join( '' );
+	}
+
+	/**
+	 * Update the free shipping bar from the progress the server adds to the
+	 * Store API cart (`extensions['shaped-cart'].free_shipping`, see
+	 * Drawer_Renderer::store_api_cart_data()). The goal, zone and qualifying
+	 * total are all worked out there, the way WooCommerce's Free shipping
+	 * method works them out, so nothing is recomputed here. Null hides the
+	 * bar: an empty cart, no shipping needed, or no goal in the zone.
+	 *
+	 * @param {Object} cart Store API `/cart` response.
+	 */
+	function paintFreeShipping( cart ) {
+		var bar = root.querySelector( '[data-shaped-cart-fsb]' );
+		if ( ! bar ) {
+			return;
+		}
+
+		var extension = ( cart.extensions && cart.extensions[ 'shaped-cart' ] ) || {};
+		var progress = extension.free_shipping;
+		if ( ! progress ) {
+			bar.hidden = true;
+			return;
+		}
+
+		var labels = cfg.freeShipping || {};
+		var label = inlineHtml( progress.reached ? labels.reachedText : labels.text );
+		var percent = progress.reached ? 100 : Math.max( 0, Math.min( 100, Number( progress.percent ) || 0 ) );
+
+		bar.querySelector( '[data-shaped-cart-fsb-text]' ).innerHTML = label
+			.split( '{remaining_amount}' )
+			.join( wcPriceHtml( progress.remaining, cart.totals ) );
+		bar.querySelector( '.shaped-cart__fsb-fill' ).style.width = percent + '%';
+		bar.querySelector( '.shaped-cart__fsb-track' ).setAttribute( 'aria-valuenow', String( Math.round( percent ) ) );
+		bar.classList.toggle( 'is-reached', !! progress.reached );
+		bar.hidden = false;
 	}
 
 	/**
@@ -712,6 +788,12 @@
 				}
 				if ( cartSignature( cart ) !== renderedCartSignature() ) {
 					renderCart( cart, true );
+				} else {
+					// Same items, but the free shipping bar also depends on the
+					// shopper's zone, which can change without touching the
+					// cart: an address entered at checkout, then Back. Repaint
+					// just the bar; the items stay as they are.
+					paintFreeShipping( cart );
 				}
 			} )
 			.catch( function () {} );

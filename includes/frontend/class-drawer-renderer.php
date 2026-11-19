@@ -10,6 +10,8 @@
 namespace ShapedPlugin\ShapedCart\Frontend;
 
 use Automattic\WooCommerce\StoreApi\Schemas\V1\CartItemSchema;
+use Automattic\WooCommerce\StoreApi\Schemas\V1\CartSchema;
+use ShapedPlugin\ShapedCart\Free_Shipping;
 use ShapedPlugin\ShapedCart\Icons;
 use ShapedPlugin\ShapedCart\Settings\Settings_Repository;
 
@@ -128,9 +130,10 @@ class Drawer_Renderer {
 	}
 
 	/**
-	 * Add the low-stock badge to every Store API cart item (under
+	 * Add ShapedCart's own data to Store API responses (under
 	 * `extensions['shaped-cart']`), so drawer.js can render it after a cart
-	 * update the same way the server does on page load.
+	 * update the same way the server does on page load: the low-stock badge
+	 * on every cart item, and free shipping progress on the cart.
 	 */
 	public function register_store_api_data() {
 		if ( ! function_exists( 'woocommerce_store_api_register_endpoint_data' ) ) {
@@ -145,6 +148,84 @@ class Drawer_Renderer {
 				'schema_callback' => array( $this, 'store_api_item_schema' ),
 				'schema_type'     => ARRAY_A,
 			)
+		);
+
+		woocommerce_store_api_register_endpoint_data(
+			array(
+				'endpoint'        => CartSchema::IDENTIFIER,
+				'namespace'       => 'shaped-cart',
+				'data_callback'   => array( $this, 'store_api_cart_data' ),
+				'schema_callback' => array( $this, 'store_api_cart_schema' ),
+				'schema_type'     => ARRAY_A,
+			)
+		);
+	}
+
+	/**
+	 * Store API data for the cart: free shipping progress, in minor units
+	 * like every other Store API amount, or null while the bar is off or has
+	 * nothing to show (see Free_Shipping::progress()).
+	 *
+	 * Only drawer.js reads it, so it is worked out only for drawer.js's own
+	 * requests (the X-Shaped-Cart header). Every other Store API cart
+	 * response — the Cart and Checkout blocks, the Mini-Cart — would pay for
+	 * the zone, method and coupon lookups for nothing.
+	 *
+	 * @return array{free_shipping: array{threshold: int, remaining: int, percent: float, reached: bool}|null}
+	 */
+	public function store_api_cart_data() {
+		if ( empty( $_SERVER[ Item_Data_Context::HEADER ] ) ) {
+			return array( 'free_shipping' => null );
+		}
+
+		$settings = $this->settings->get();
+		$progress = ! empty( $settings['enabled'] ) && ! empty( $settings['freeShippingEnable'] ) ? Free_Shipping::progress() : null;
+
+		if ( null === $progress ) {
+			return array( 'free_shipping' => null );
+		}
+
+		return array(
+			'free_shipping' => array(
+				'threshold' => Free_Shipping::to_minor_units( $progress['threshold'] ),
+				'remaining' => Free_Shipping::to_minor_units( $progress['remaining'] ),
+				'percent'   => $progress['percent'],
+				'reached'   => $progress['reached'],
+			),
+		);
+	}
+
+	/**
+	 * Store API schema for store_api_cart_data().
+	 *
+	 * @return array
+	 */
+	public function store_api_cart_schema() {
+		return array(
+			'free_shipping' => array(
+				'description' => __( 'Progress toward the free shipping minimum order amount, or null when the bar is hidden. Only filled in for ShapedCart\'s own drawer requests.', 'reno-cart' ),
+				'type'        => array( 'object', 'null' ),
+				'context'     => array( 'view', 'edit' ),
+				'readonly'    => true,
+				'properties'  => array(
+					'threshold' => array(
+						'description' => __( 'Minimum order amount for free shipping, in minor units.', 'reno-cart' ),
+						'type'        => 'integer',
+					),
+					'remaining' => array(
+						'description' => __( 'Amount left to spend, in minor units.', 'reno-cart' ),
+						'type'        => 'integer',
+					),
+					'percent'   => array(
+						'description' => __( 'Progress toward the minimum, from 0 to 100.', 'reno-cart' ),
+						'type'        => 'number',
+					),
+					'reached'   => array(
+						'description' => __( 'Whether the cart qualifies for free shipping.', 'reno-cart' ),
+						'type'        => 'boolean',
+					),
+				),
+			),
 		);
 	}
 
@@ -212,6 +293,7 @@ class Drawer_Renderer {
 			<div class="shaped-cart__overlay" data-shaped-cart-close="1"></div>
 			<div class="shaped-cart__panel" role="document">
 				<?php $this->render_header( $settings ); ?>
+				<?php $this->render_free_shipping_bar( $settings, 'header' ); ?>
 				<div class="shaped-cart__body shaped-cart__body--items" <?php echo $is_empty ? 'hidden' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
 					<div class="shaped-cart__items-list"><?php $this->render_items( $settings ); ?></div>
 					<?php $this->render_after_items(); ?>
@@ -651,6 +733,8 @@ class Drawer_Renderer {
 				</div>
 			<?php endif; ?>
 
+			<?php $this->render_free_shipping_bar( $s, 'subtotal' ); ?>
+
 			<?php if ( ! empty( $s['showTotal'] ) ) : ?>
 				<?php
 				$total_discount     = (float) WC()->cart->get_discount_total() + (float) WC()->cart->get_discount_tax();
@@ -674,6 +758,61 @@ class Drawer_Renderer {
 			<?php $this->render_checkout_actions( $s ); ?>
 		</footer>
 		<?php
+	}
+
+	/**
+	 * Free shipping progress bar, when enabled and set to this placement:
+	 * 'header' sits between the header and the items, 'subtotal' in the
+	 * summary after the subtotal, discount and shipping rows.
+	 *
+	 * Printed even when there's nothing to show yet (hidden), so drawer.js
+	 * can reveal it after a cart change without knowing where it belongs.
+	 *
+	 * @param array  $s         Effective settings.
+	 * @param string $placement Where this call sits: 'header' or 'subtotal'.
+	 */
+	private function render_free_shipping_bar( array $s, $placement ) {
+		if ( empty( $s['freeShippingEnable'] ) || $placement !== $s['freeShippingPlacement'] ) {
+			return;
+		}
+
+		$progress = Free_Shipping::progress();
+		$reached  = $progress && $progress['reached'];
+		$percent  = $progress ? $progress['percent'] : 0;
+		$classes  = 'shaped-cart__fsb shaped-cart__fsb--' . $placement . ( $reached ? ' is-reached' : '' );
+		?>
+		<div class="<?php echo esc_attr( $classes ); ?>" data-shaped-cart-fsb <?php echo $progress ? '' : 'hidden'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
+			<div class="shaped-cart__fsb-label">
+				<?php // The check shows only in the reached state (CSS), so drawer.js never has to add or remove it. ?>
+				<span class="shaped-cart__fsb-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>
+				<p class="shaped-cart__fsb-text" data-shaped-cart-fsb-text><?php echo wp_kses( $progress ? $this->free_shipping_text( $s, $progress ) : '', self::html_allowlist() ); ?></p>
+			</div>
+			<div class="shaped-cart__fsb-track" role="progressbar" aria-label="<?php esc_attr_e( 'Progress toward free shipping', 'reno-cart' ); ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="<?php echo esc_attr( (string) round( $percent ) ); ?>">
+				<span class="shaped-cart__fsb-fill" style="width: <?php echo esc_attr( (string) $percent ); ?>%"></span>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
+	 * The free shipping bar's label: the reached text, or the in-progress
+	 * text with {remaining_amount} filled in as a price.
+	 *
+	 * The labels are `inline_html` settings, turned into markup (text
+	 * escaped, emphasis tags kept) before the price goes in; the caller then
+	 * passes the result through wp_kses() with html_allowlist(), which keeps
+	 * both those tags and wc_price()'s markup.
+	 *
+	 * @param array $s        Effective settings.
+	 * @param array $progress Free_Shipping::progress() result.
+	 * @return string
+	 */
+	private function free_shipping_text( array $s, array $progress ) {
+		if ( $progress['reached'] ) {
+			return Settings_Repository::inline_html_markup( $s['freeShippingReachedText'] );
+		}
+
+		return str_replace( '{remaining_amount}', wc_price( $progress['remaining'] ), Settings_Repository::inline_html_markup( $s['freeShippingText'] ) );
 	}
 
 	/**

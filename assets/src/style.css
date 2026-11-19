@@ -792,6 +792,22 @@
 .shaped-cart-note__tag.is-good{ background: #eaf7ee; color: #2f8f4e; }
 .shaped-cart-note__tag.is-bad{ background: #fdeceb; color: #b32d1a; }
 
+/* Full-width info box above a card's rows (e.g. the free shipping goal). */
+.shaped-cart-info-box{
+	margin: 4px 0 8px;
+	padding: 13px 16px;
+	border-radius: 8px;
+	background: #f6f7f8;
+	font-size: 13px;
+	line-height: 1.55;
+	color: var(--sc-text-2);
+}
+.shaped-cart-info-box.is-warning{ background: #fcf9e8; color: #6b5300; }
+.shaped-cart-info-box a{ color: #2271b1; text-decoration: none; }
+.shaped-cart-info-box a:hover{ text-decoration: underline; }
+.shaped-cart-info-box__list{ margin: 6px 0 0; padding-left: 18px; list-style: disc; }
+.shaped-cart-info-box__list li{ margin: 2px 0; }
+
 /* Danger row */
 .shaped-cart-danger-row{ display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .shaped-cart-danger-btn{
@@ -932,6 +948,48 @@
 .shaped-cart-pv-coupon-form button{ flex: 0 0 auto; height: 40px; padding: 0 16px; border: none; font-size: 13px; font-weight: 700; cursor: pointer; }
 .shaped-cart-pv-row{ display: flex; align-items: center; justify-content: space-between; font-size: 14px; margin-bottom: 6px; }
 .shaped-cart-pv-row.is-strong{ font-weight: 600; }
+
+/* Free shipping bar — mirrors .shaped-cart__fsb in drawer.css. The footer's
+   18px side padding is what "Under subtotal" bleeds across. */
+.shaped-cart-pv-fsb{ display: flex; flex-direction: column; gap: 14px; margin: 6px -18px 8px; padding: 10px 18px 18px; }
+.shaped-cart-pv-fsb.is-header{ flex: 0 0 auto; margin: 0; padding: 16px 18px 22px; }
+.shaped-cart-pv-fsb-text{ font-size: 14px; line-height: 1.5; }
+.shaped-cart-pv-fsb-text strong,
+.shaped-cart-pv-fsb-text b{ font-weight: 700; }
+.shaped-cart-pv-fsb-track{ display: block; border-radius: 999px; overflow: hidden; }
+.shaped-cart-pv-fsb-fill{
+	display: block;
+	height: 100%;
+	border-radius: inherit;
+	background-image: linear-gradient(-45deg, rgba(255,255,255,.22) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.22) 50%, rgba(255,255,255,.22) 75%, transparent 75%, transparent);
+	background-size: 20px 20px;
+	animation: shaped-cart-pv-fsb-stripes 1s linear infinite;
+	transition: width .4s ease;
+}
+.shaped-cart-pv-fsb-label{ display: flex; align-items: center; gap: 12px; }
+.shaped-cart-pv-fsb-icon{
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 26px;
+	height: 26px;
+	border-radius: 50%;
+	background: var(--shaped-cart-pv-fsb-fill);
+	color: #fff;
+	box-shadow: 0 0 0 4px color-mix(in srgb, var(--shaped-cart-pv-fsb-fill) 12%, transparent);
+}
+.shaped-cart-pv-fsb-icon svg{ display: block; width: 14px; height: 14px; }
+.shaped-cart-pv-fsb.is-reached{ background: color-mix(in srgb, var(--shaped-cart-pv-fsb-fill) 9%, transparent); }
+.shaped-cart-pv-fsb.is-reached .shaped-cart-pv-fsb-text{ font-weight: 600; color: color-mix(in srgb, var(--shaped-cart-pv-fsb-fill) 62%, #000); }
+.shaped-cart-pv-fsb.is-reached .shaped-cart-pv-fsb-fill{ background-image: none; animation: none; }
+@keyframes shaped-cart-pv-fsb-stripes{
+	from{ background-position: 0 0; }
+	to{ background-position: 20px 0; }
+}
+@media (prefers-reduced-motion: reduce){
+	.shaped-cart-pv-fsb-fill{ animation: none; transition: none; }
+}
 .shaped-cart-pv-coupon-chip-wrap{ display: flex; align-items: center; gap: 10px; }
 .shaped-cart-pv-coupon-static-label{ font-size: 14px; }
 .shaped-cart-pv-coupon-chip{ display: inline-flex; align-items: center; gap: 6px; border: 1px dashed #7ac77a; background: #eefaee; border-radius: 14px; padding: 3px 4px 3px 10px; font-size: 12px; }

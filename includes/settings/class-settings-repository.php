@@ -19,6 +19,14 @@ defined( 'ABSPATH' ) || exit;
 class Settings_Repository {
 
 	/**
+	 * The tags an `inline_html` value may use: strong, b, em and i, matched
+	 * with any attributes (which are dropped). Everything else in the value
+	 * is text. drawer.js (INLINE_TAG_RE) and the admin preview split labels
+	 * with the same pattern.
+	 */
+	const INLINE_TAG_PATTERN = '@(</?(?:strong|b|em|i)\\b[^>]*>)@i';
+
+	/**
 	 * Return the effective settings: saved values merged over defaults, with
 	 * any unknown/stale keys dropped.
 	 *
@@ -108,6 +116,9 @@ class Settings_Repository {
 
 			case 'string':
 				return sanitize_text_field( (string) $raw );
+
+			case 'inline_html':
+				return self::sanitize_inline_html( (string) $raw );
 
 			case 'url':
 				$value = trim( (string) $raw );
@@ -250,6 +261,67 @@ class Settings_Repository {
 			default:
 				return sanitize_text_field( (string) $raw );
 		}
+	}
+
+	/**
+	 * Sanitize an `inline_html` value: text with optional emphasis tags.
+	 *
+	 * Stored as the merchant typed it, not entity-encoded: "Free & fast >
+	 * $50" stays exactly that, so the admin field shows it back unchanged
+	 * (wp_kses() would store "&amp;" and "&gt;", and cut everything after a
+	 * bare "<"). The emphasis tags are kept without attributes; any other
+	 * real tag is removed, script/style blocks with their contents; a "<"
+	 * that starts no tag ("Orders < $50", "I <3 you") is text. The text is
+	 * escaped when rendered — see inline_html_markup().
+	 *
+	 * @param string $value Raw value.
+	 * @return string
+	 */
+	public static function sanitize_inline_html( $value ) {
+		$value = (string) preg_replace( '@<(script|style)[^>]*?>.*?</\\1>@si', '', $value );
+		$parts = preg_split( self::INLINE_TAG_PATTERN, $value, -1, PREG_SPLIT_DELIM_CAPTURE );
+		$clean = '';
+
+		foreach ( $parts as $i => $part ) {
+			$clean .= $i % 2
+				? self::bare_inline_tag( $part )
+				: preg_replace( '@<!--.*?-->|</?[a-z][^>]*>@is', '', $part );
+		}
+
+		// One line, like sanitize_text_field(): labels render inline.
+		return trim( (string) preg_replace( '/\s+/', ' ', $clean ) );
+	}
+
+	/**
+	 * Markup for an `inline_html` value: the emphasis tags as tags, all other
+	 * text escaped. esc_html() leaves an entity the merchant typed ("&amp;")
+	 * alone rather than escaping it twice; drawer.js does the same.
+	 *
+	 * @param string $value Sanitized value (see sanitize_inline_html()).
+	 * @return string
+	 */
+	public static function inline_html_markup( $value ) {
+		$parts  = preg_split( self::INLINE_TAG_PATTERN, (string) $value, -1, PREG_SPLIT_DELIM_CAPTURE );
+		$markup = '';
+
+		foreach ( $parts as $i => $part ) {
+			$markup .= $i % 2 ? self::bare_inline_tag( $part ) : esc_html( $part );
+		}
+
+		return $markup;
+	}
+
+	/**
+	 * An emphasis tag matched by INLINE_TAG_PATTERN, lowercased and without
+	 * its attributes: '<STRONG class="x">' becomes '<strong>'.
+	 *
+	 * @param string $tag Matched tag.
+	 * @return string
+	 */
+	private static function bare_inline_tag( $tag ) {
+		preg_match( '@^<(/?)([a-z]+)@i', $tag, $match );
+
+		return '<' . $match[1] . strtolower( $match[2] ) . '>';
 	}
 
 	/**

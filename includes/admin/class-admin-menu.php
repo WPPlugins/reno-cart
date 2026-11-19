@@ -7,6 +7,8 @@
 
 namespace ShapedPlugin\ShapedCart\Admin;
 
+use ShapedPlugin\ShapedCart\Free_Shipping;
+
 defined( 'ABSPATH' ) || exit;
 
 /**
@@ -62,8 +64,8 @@ class Admin_Menu {
 
 	/**
 	 * Register the top-level menu, positioned after WooCommerce. The React
-	 * app owns all internal routing (Side Cart / Settings), so one page
-	 * backs both screens.
+	 * app owns all internal routing (Side Cart / Upsells / Settings), so one
+	 * page backs every screen.
 	 */
 	public function register_menu() {
 		$this->hook = add_menu_page(
@@ -142,6 +144,12 @@ class Admin_Menu {
 				'currency'  => get_woocommerce_currency_symbol(),
 				'version'   => SHAPED_CART_VERSION,
 				'pluginUrl' => esc_url_raw( SHAPED_CART_URL ),
+				// For the free shipping bar's goal note on the Upsells screen.
+				'shipping'  => array(
+					'enabled'     => wc_shipping_enabled(),
+					'goals'       => Free_Shipping::configured_goals(),
+					'settingsUrl' => esc_url_raw( admin_url( 'admin.php?page=wc-settings&tab=shipping' ) ),
+				),
 			)
 		);
 

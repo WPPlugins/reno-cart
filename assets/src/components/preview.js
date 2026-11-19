@@ -3,7 +3,7 @@
  * the current (unsaved) settings, matching the source design's preview
  * panel. Sample data only; the real storefront renders from the real cart.
  */
-import { useState } from '@wordpress/element';
+import { useState, useEffect } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import { parseDimension, formatDimension } from '../utils';
 
@@ -26,6 +26,9 @@ const SAMPLE_ITEMS = [
 	{ id: 'socks', name: 'Trail Running Socks', variation: '', itemData: [ { key: 'Name', value: 'Emily' } ], unit: 30, reg: 0, pct: '', stock: 3, disc: false, initQty: 1 },
 ];
 const SAMPLE_SHIPPING = 12;
+// Sample goal, not the store's: the preview's prices are sample dollars,
+// whatever the store currency. With the sample items it leaves $12.00 to go.
+const SAMPLE_FREE_SHIPPING_GOAL = 90;
 
 function money( n ) {
 	return '$' + n.toFixed( 2 );
@@ -38,6 +41,79 @@ function Icon( { icons, iconKey, className, style } ) {
 	}
 	// eslint-disable-next-line react/no-danger -- server-supplied SVG from the plugin's own icon registry.
 	return <span className={ className } style={ style } dangerouslySetInnerHTML={ { __html: icon.svg } } />;
+}
+
+// Settings_Repository::INLINE_TAG_PATTERN: the emphasis tags a free shipping
+// label may use. Everything else in a label is text.
+const INLINE_TAG_RE = /(<\/?(?:strong|b|em|i)\b[^>]*>)/i;
+
+/**
+ * A free shipping label as HTML, the way the storefront will show it once
+ * saved: Settings_Repository::sanitize_inline_html() (other tags removed)
+ * followed by inline_html_markup() (emphasis tags bare, all other text
+ * escaped, a typed entity like "&amp;" not escaped twice). The label is the
+ * unsaved field value, so the sanitizing step is mirrored here too.
+ *
+ * @param {string} text   Label setting.
+ * @param {string} amount Formatted remaining amount for {remaining_amount}.
+ * @return {string}
+ */
+function inlineLabelHtml( text, amount ) {
+	return String( text || '' )
+		.replace( /<(script|style)[^>]*?>[\s\S]*?<\/\1>/gi, '' )
+		.split( INLINE_TAG_RE )
+		.map( ( part, i ) => {
+			if ( i % 2 ) {
+				const tag = /^<(\/?)([a-z]+)/i.exec( part );
+				return '<' + tag[ 1 ] + tag[ 2 ].toLowerCase() + '>';
+			}
+			// Decode in an inert <template>, "<" protected so nothing parses
+			// as a tag, then escape: the text shows exactly as typed.
+			const tpl = document.createElement( 'template' );
+			tpl.innerHTML = part.replace( /<!--[\s\S]*?-->|<\/?[a-z][^>]*>/gi, '' ).replace( /</g, '&lt;' );
+			return tpl.content.textContent.replace( /&/g, '&amp;' ).replace( /</g, '&lt;' ).replace( />/g, '&gt;' );
+		} )
+		.join( '' )
+		.split( '{remaining_amount}' )
+		.join( amount );
+}
+
+function FreeShippingBar( { s, total, forceReached } ) {
+	const remaining = Math.max( 0, SAMPLE_FREE_SHIPPING_GOAL - total );
+	const reached = forceReached || remaining <= 0;
+	const pct = reached ? 100 : Math.max( 0, Math.min( 100, ( total / SAMPLE_FREE_SHIPPING_GOAL ) * 100 ) );
+	const isHeader = 'header' === s.freeShippingPlacement;
+	// Same as the server's int sanitizer (absint, then 2–24), so a cleared or
+	// 0 field previews the 2px bar that saving will store — not 8px.
+	const height = Math.max( 2, Math.min( 24, Math.abs( parseInt( s.freeShippingHeight, 10 ) || 0 ) ) ) + 'px';
+
+	return (
+		<div
+			className={ 'shaped-cart-pv-fsb' + ( isHeader ? ' is-header' : '' ) + ( reached ? ' is-reached' : '' ) }
+			style={ {
+				...( isHeader ? { borderBottom: '1px solid ' + s.cartBorder } : {} ),
+				// The reached tint, check and text shade are all mixed from the
+				// fill color in style.css — mirrors .shaped-cart__fsb.is-reached.
+				'--shaped-cart-pv-fsb-fill': s.freeShippingFill,
+			} }
+		>
+			<div className="shaped-cart-pv-fsb-label">
+				{ reached && (
+					<span className="shaped-cart-pv-fsb-icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+					</span>
+				) }
+				<div
+					className="shaped-cart-pv-fsb-text"
+					// eslint-disable-next-line react/no-danger -- escaped by inlineLabelHtml(), which keeps only attribute-free emphasis tags.
+					dangerouslySetInnerHTML={ { __html: inlineLabelHtml( reached ? s.freeShippingReachedText : s.freeShippingText, money( remaining ) ) } }
+				/>
+			</div>
+			<div className="shaped-cart-pv-fsb-track" style={ { height, background: s.freeShippingTrack } }>
+				<span className="shaped-cart-pv-fsb-fill" style={ { width: pct + '%', backgroundColor: s.freeShippingFill } } />
+			</div>
+		</div>
+	);
 }
 
 function DrawerPreview( { values: s, icons, pvState, isModal } ) {
@@ -76,6 +152,12 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 	};
 
 	const isEmpty = empty || 0 === items.length;
+	const fsbOn = !! s.freeShippingEnable && ! isEmpty;
+	// "Goal reached" preview state: the same sample cart, with the bar shown
+	// as reached whatever the sample total.
+	const fsbReached = 'reached' === pvState;
+	// Measured like WooCommerce's Free shipping method: after the discount.
+	const fsbTotal = Math.max( 0, total - discount );
 
 	return (
 		<div className="shaped-cart-pv-frame" style={ frameStyle }>
@@ -86,6 +168,8 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 				</span>
 				<button type="button" aria-label="Close cart" className="shaped-cart-pv-close">×</button>
 			</div>
+
+			{ fsbOn && 'header' === s.freeShippingPlacement && <FreeShippingBar s={ s } total={ fsbTotal } forceReached={ fsbReached } /> }
 
 			{ isEmpty ? (
 				<div className="shaped-cart-pv-empty">
@@ -253,6 +337,8 @@ function DrawerPreview( { values: s, icons, pvState, isModal } ) {
 							</div>
 						) }
 
+						{ fsbOn && 'subtotal' === s.freeShippingPlacement && <FreeShippingBar s={ s } total={ fsbTotal } forceReached={ fsbReached } /> }
+
 						{ !! s.showTotal && (
 							<div className="shaped-cart-pv-row is-strong">
 								<span>{ s.totalLabel }</span>
@@ -373,6 +459,16 @@ function TriggersPreview( { values: s, icons } ) {
 
 export default function Preview( { values, icons, cartStep, device, setDevice, pvState, setPvState } ) {
 	const isTriggers = 'triggers' === cartStep;
+	const fsbEnabled = !! values.freeShippingEnable;
+
+	// "Goal reached" only means something while the bar is on. Turning the
+	// bar off while it's selected drops back to "With items", so the menu
+	// never holds a value it no longer lists.
+	useEffect( () => {
+		if ( ! fsbEnabled && 'reached' === pvState ) {
+			setPvState( 'items' );
+		}
+	}, [ fsbEnabled, pvState, setPvState ] );
 	const isModal = ! isTriggers && 'modal' === values.cartOpen;
 	const bodyStyle = isTriggers
 		? undefined
@@ -405,6 +501,7 @@ export default function Preview( { values, icons, cartStep, device, setDevice, p
 							>
 								<option value="items">{ __( 'With items', 'reno-cart' ) }</option>
 								<option value="empty">{ __( 'Empty', 'reno-cart' ) }</option>
+								{ fsbEnabled && <option value="reached">{ __( 'Goal reached', 'reno-cart' ) }</option> }
 							</select>
 						) }
 						<span className="shaped-cart-preview__device">

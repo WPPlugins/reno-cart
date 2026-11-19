@@ -78,6 +78,12 @@ class Assets {
 					'totalStyle'    => $s['totalStyle'],
 					'showShipping'  => ! empty( $s['showShipping'] ),
 					'shippingLabel' => $s['shippingLabel'],
+					// Already reduced to emphasis tags by the inline_html
+					// sanitizer; drawer.js sanitizes them again before use.
+					'freeShipping'  => array(
+						'text'        => $s['freeShippingText'],
+						'reachedText' => $s['freeShippingReachedText'],
+					),
 					'undoWindow'    => 0,
 					'i18n'          => array(
 						'itemAdded'        => __( '{name} added to your cart.', 'reno-cart' ),
@@ -103,9 +109,9 @@ class Assets {
 	/**
 	 * Build a `:root{--shaped-cart-*}` block from the color/size settings.
 	 *
-	 * Every value written here has already been validated as a hex color or
-	 * a clamped CSS dimension (e.g. "440px", "50%") in Settings_Repository —
-	 * esc_attr() is still applied as defense in depth.
+	 * Every value written here has already been validated as a hex color, a
+	 * clamped CSS dimension (e.g. "440px", "50%") or a clamped integer in
+	 * Settings_Repository — esc_attr() is still applied as defense in depth.
 	 *
 	 * @param array $s Effective settings.
 	 * @return string
@@ -137,6 +143,9 @@ class Assets {
 			'--shaped-cart-menu-badge'     => $s['menuCountBg'],
 			'--shaped-cart-menu-count'     => $s['menuCountColor'],
 			'--shaped-cart-menu-icon-size' => $s['menuIconSize'],
+			'--shaped-cart-fsb-fill'       => $s['freeShippingFill'],
+			'--shaped-cart-fsb-track'      => $s['freeShippingTrack'],
+			'--shaped-cart-fsb-height'     => (int) $s['freeShippingHeight'] . 'px',
 		);
 
 		$decls = array();
