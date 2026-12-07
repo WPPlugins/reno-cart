@@ -158,30 +158,37 @@
 	/* ---------------------------------------------------------------- */
 
 	/**
-	 * Escape text for safe insertion into innerHTML.
+	 * Escape text for safe insertion into innerHTML, in text content and in
+	 * quoted attribute values alike. Quotes must be escaped too: serialising
+	 * a text node (the textContent/innerHTML trick) leaves `"` and `'` as is,
+	 * which let a value close the attribute it was written into.
 	 *
 	 * @param {string} text Raw text.
 	 * @return {string}
 	 */
 	function escapeHtml( text ) {
-		var div = document.createElement( 'div' );
-		div.textContent = String( text == null ? '' : text );
-		return div.innerHTML;
+		return String( text == null ? '' : text )
+			.replace( /&/g, '&amp;' )
+			.replace( /</g, '&lt;' )
+			.replace( />/g, '&gt;' )
+			.replace( /"/g, '&quot;' )
+			.replace( /'/g, '&#39;' );
 	}
 
 	/**
 	 * Decode HTML entities in a Store API error message (WooCommerce
 	 * pre-escapes these for HTML insertion, e.g. `&quot;ads&quot;`) back to
-	 * plain text for safe `.textContent` display. The element is never
-	 * attached to the document, so nothing it parses ever executes.
+	 * plain text for safe `.textContent` display. Parsed inside an inert
+	 * <template>, so nothing in it executes or loads while parsing: a
+	 * detached <div> would still fire an `<img onerror>`.
 	 *
 	 * @param {string} text Entity-encoded text.
 	 * @return {string}
 	 */
 	function decodeEntities( text ) {
-		var div = document.createElement( 'div' );
-		div.innerHTML = String( text == null ? '' : text );
-		return div.textContent || '';
+		var tpl = document.createElement( 'template' );
+		tpl.innerHTML = String( text == null ? '' : text );
+		return tpl.content.textContent || '';
 	}
 
 	var ITEM_DATA_TAGS = [ 'A', 'B', 'EM', 'I', 'STRONG', 'BR', 'ABBR', 'SPAN' ];
@@ -212,8 +219,8 @@
 	 * mirrors): disallowed elements are unwrapped to their text, disallowed
 	 * attributes and non-http(s)/mailto/tel links are dropped.
 	 * Parsed inside an inert <template>, so nothing executes or loads while
-	 * parsing — never parse raw item data into a regular element (e.g. via
-	 * decodeEntities()), where an `<img onerror>` fires even while detached.
+	 * parsing — never parse raw item data into a regular element, where an
+	 * `<img onerror>` fires even while detached.
 	 *
 	 * @param {string} html Raw HTML from the Store API.
 	 * @return {string}

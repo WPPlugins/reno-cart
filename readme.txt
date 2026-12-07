@@ -2,11 +2,11 @@
 Contributors: shapedplugin, rubel_miah, khalilu, shamimmiashuhagh
 Tags: woocommerce side cart, mini cart, cart drawer, floating cart, popup cart
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 8.0
 WC tested up to: 11.3
-Stable tag: 0.4.0
+Stable tag: 0.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ And it’s genuinely free. There’s no Pro version and no locked settings — t
 
 https://www.youtube.com/watch?v=hADxoLE2yq4
 
-[__Documentation__](https://docs.shapedcart.com/) | [__Support__](https://shapedcart.com/contact/)
+[__Documentation__](https://docs.shapedcart.com/) | [__Support__](https://wordpress.org/support/plugin/reno-cart/)
 
 ### Why your store needs a WooCommerce side cart
 
@@ -117,6 +117,11 @@ If your cache is set to ignore no-cache headers (for example, a Cloudflare "Cach
 
 
 == Changelog ==
+
+= Version 0.4.1 - Dec 7, 2026 =
+* Fix: Security: a coupon code containing quote characters could add markup to the cart drawer when the cart updated without a page reload.
+* Tweak: The Support link in the admin Help menu now opens the plugin's WordPress.org support forum.
+* Tested: WordPress 7.2 compatibility.
 
 = Version 0.4.0 - Nov 19, 2026 =
 * New: Free shipping progress bar on a new Upsells screen. It shows how much more a shopper needs to spend for free shipping, and "Free shipping unlocked" once they get there, under the cart header or under the subtotal. The goal comes from your WooCommerce Free shipping method's minimum order amount for the shopper's shipping zone, with coupons taken into account.

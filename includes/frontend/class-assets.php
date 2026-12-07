@@ -100,7 +100,10 @@ class Assets {
 						/* translators: Screen-reader announcement after a cart change. {count}: number of items in the cart. */
 						'itemsInCart'      => __( 'Items in cart: {count}', 'reno-cart' ),
 					),
-				)
+				),
+				// Hex-escape < > & ' " so no setting can open "<!--" or
+				// "<script" inside this inline script element.
+				JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
 			) . ';',
 			'before'
 		);

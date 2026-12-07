@@ -59,7 +59,7 @@ function HelpMenu() {
 		{
 			label: __( 'Support', 'reno-cart' ),
 			icon: 'dashicons-sos',
-			href: 'https://shapedplugin.com/create-new-ticket/',
+			href: 'https://wordpress.org/support/plugin/reno-cart/',
 		},
 	];
 
