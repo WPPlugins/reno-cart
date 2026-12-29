@@ -45,6 +45,7 @@ final class Migrations {
 	 */
 	const UPDATES = array(
 		'0.2.0' => 'updates/update-0.2.0.php',
+		'1.0.0' => 'updates/update-1.0.0.php',
 	);
 
 	/**

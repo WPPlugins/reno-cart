@@ -3,8 +3,9 @@
  */
 import { useState, createInterpolateElement } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { Text, NumberField, RadioGroup, Color, Card, CardTabs } from '../components/fields';
+import { Toggle, Text, NumberField, RadioGroup, Color, Card, CardTabs } from '../components/fields';
 import { admin } from '../api';
+import { colorDefaults } from '../data';
 
 /**
  * Where the bar's goal comes from: the Free shipping method's minimum order
@@ -57,8 +58,14 @@ function GoalNote() {
 	return <div className={ 'shaped-cart-info-box' + ( warn ? ' is-warning' : '' ) }>{ body }</div>;
 }
 
-function FreeShippingCard( { values: v, set } ) {
+function FreeShippingCard( { values: v, colors, set } ) {
 	const [ tab, setTab ] = useState( 'general' );
+	let ringHelp = __( 'Draws the free shipping progress as a ring around the floating cart button.', 'reno-cart' );
+	if ( 'circle' !== ( v.bubbleStyle || 'circle' ) || v.bubbleShowTotal ) {
+		ringHelp = __( 'Shows only when the floating cart uses the Classic circle style with the cart total off.', 'reno-cart' );
+	} else if ( ! v.bubbleEnable ) {
+		ringHelp = __( 'The floating cart is turned off, so the ring will not show.', 'reno-cart' );
+	}
 
 	return (
 		<Card
@@ -93,12 +100,41 @@ function FreeShippingCard( { values: v, set } ) {
 								{ value: 'subtotal', label: __( 'Under subtotal', 'reno-cart' ) },
 							] }
 						/>
+						<Toggle
+							label={ __( 'Progress Ring on Floating Cart', 'reno-cart' ) }
+							help={ ringHelp }
+							checked={ v.freeShippingRing }
+							onChange={ ( val ) => set( 'freeShippingRing', val ) }
+						/>
+						{ !! v.freeShippingRing && (
+							<Toggle
+								label={ __( 'Progress Tooltip', 'reno-cart' ) }
+								help={ __( 'Shows a short note beside the floating cart for 3 seconds after a shopper adds an item, and while they hover over it.', 'reno-cart' ) }
+								checked={ v.freeShippingRingTip }
+								onChange={ ( val ) => set( 'freeShippingRingTip', val ) }
+							/>
+						) }
+						{ !! v.freeShippingRing && !! v.freeShippingRingTip && (
+							<Text
+								label={ __( 'Tooltip Text', 'reno-cart' ) }
+								desc={ __( 'Use {remaining_amount} for the amount left. Once the goal is reached, the Reached Label shows instead.', 'reno-cart' ) }
+								value={ v.freeShippingRingTipText }
+								onChange={ ( val ) => set( 'freeShippingRingTipText', val ) }
+							/>
+						) }
 					</>
 				) }
 				{ 'style' === tab && (
 					<>
-						<Color label={ __( 'Progress Fill Color', 'reno-cart' ) } value={ v.freeShippingFill } onChange={ ( val ) => set( 'freeShippingFill', val ) } />
-						<Color label={ __( 'Track Color', 'reno-cart' ) } value={ v.freeShippingTrack } onChange={ ( val ) => set( 'freeShippingTrack', val ) } />
+						<Color
+							label={ __( 'Background Color', 'reno-cart' ) }
+							help={ __( 'Fills the area behind the message and the bar.', 'reno-cart' ) }
+							value={ v.freeShippingBg }
+							resetTo={ colors.freeShippingBg }
+							onChange={ ( val ) => set( 'freeShippingBg', val ) }
+						/>
+						<Color label={ __( 'Progress Fill Color', 'reno-cart' ) } value={ v.freeShippingFill } resetTo={ colors.freeShippingFill } onChange={ ( val ) => set( 'freeShippingFill', val ) } />
+						<Color label={ __( 'Track Color', 'reno-cart' ) } value={ v.freeShippingTrack } resetTo={ colors.freeShippingTrack } onChange={ ( val ) => set( 'freeShippingTrack', val ) } />
 						<NumberField
 							label={ __( 'Bar Height', 'reno-cart' ) }
 							unit="px"
@@ -114,6 +150,6 @@ function FreeShippingCard( { values: v, set } ) {
 	);
 }
 
-export default function UpsellsScreen( { values, set } ) {
-	return <FreeShippingCard values={ values } set={ set } />;
+export default function UpsellsScreen( { values, defaults, set } ) {
+	return <FreeShippingCard values={ values } colors={ colorDefaults( values, defaults ) } set={ set } />;
 }

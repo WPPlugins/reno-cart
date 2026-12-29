@@ -2,24 +2,24 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ShapedCart 0.3.1\n"
+"Project-Id-Version: ShapedCart 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/reno-cart\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-15T12:59:23+00:00\n"
+"POT-Creation-Date: 2026-12-28T10:03:06+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: reno-cart\n"
 
 #. Plugin Name of the plugin
 #: reno-cart.php
-#: includes/admin/class-admin-menu.php:70
-#: includes/admin/class-admin-menu.php:71
-#: assets/build/index.js:1
-#: assets/src/app.js:225
+#: includes/admin/class-admin-menu.php:72
+#: includes/admin/class-admin-menu.php:73
+#: assets/build/index.js:11
+#: assets/src/app.js:272
 msgid "ShapedCart"
 msgstr ""
 
@@ -43,10 +43,10 @@ msgstr ""
 msgid "https://shapedplugin.com"
 msgstr ""
 
-#: includes/admin/class-admin-menu.php:57
-#: assets/build/index.js:1
-#: assets/src/app.js:18
-#: assets/src/app.js:214
+#: includes/admin/class-admin-menu.php:59
+#: assets/build/index.js:11
+#: assets/src/app.js:21
+#: assets/src/app.js:261
 msgid "Settings"
 msgstr ""
 
@@ -55,7 +55,10 @@ msgid "The ShapedCart admin app has not been built yet. Run \"npm install && npm
 msgstr ""
 
 #: includes/class-icons.php:26
+#: includes/frontend/class-triggers.php:318
 #: includes/rest/class-rest-controller.php:117
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:746
 msgid "Cart"
 msgstr ""
 
@@ -87,71 +90,238 @@ msgstr ""
 msgid "Basket with lines"
 msgstr ""
 
-#: includes/frontend/class-assets.php:83
+#: includes/frontend/class-assets.php:112
 msgid "{name} added to your cart."
 msgstr ""
 
-#: includes/frontend/class-assets.php:84
+#: includes/frontend/class-assets.php:113
 msgid "Item removed from your cart."
 msgstr ""
 
-#: includes/frontend/class-assets.php:85
+#: includes/frontend/class-assets.php:114
 msgid "Something went wrong. Please try again."
 msgstr ""
 
-#: includes/frontend/class-assets.php:86
+#: includes/frontend/class-assets.php:115
 msgid "Free!"
 msgstr ""
 
-#: includes/frontend/class-assets.php:88
-#: includes/frontend/class-drawer-renderer.php:320
+#: includes/frontend/class-assets.php:117
+#: includes/frontend/class-drawer-renderer.php:569
+#: includes/frontend/class-drawer-renderer.php:609
+#: assets/build/index.js:10
+#: assets/src/components/preview-item.js:349
 msgid "Remove item"
 msgstr ""
 
-#: includes/frontend/class-assets.php:89
-#: includes/frontend/class-drawer-renderer.php:586
-#: includes/frontend/class-drawer-renderer.php:588
+#: includes/frontend/class-assets.php:118
+#: includes/frontend/class-drawer-renderer.php:575
+#: includes/frontend/class-drawer-renderer.php:1055
+#: includes/frontend/class-drawer-renderer.php:1099
+#: includes/frontend/class-drawer-renderer.php:1113
+#: assets/build/index.js:9
+#: assets/build/index.js:10
+#: assets/src/components/preview-item.js:564
+#: assets/src/components/preview-qty.js:171
 msgid "Quantity"
 msgstr ""
 
-#: includes/frontend/class-assets.php:90
-#: includes/frontend/class-drawer-renderer.php:587
+#: includes/frontend/class-assets.php:119
+#: includes/frontend/class-drawer-renderer.php:1104
+#: assets/build/index.js:9
+#: assets/src/components/preview-qty.js:55
 msgid "Decrease quantity"
 msgstr ""
 
-#: includes/frontend/class-assets.php:91
-#: includes/frontend/class-drawer-renderer.php:589
+#: includes/frontend/class-assets.php:120
+#: includes/frontend/class-drawer-renderer.php:1117
+#: assets/build/index.js:9
+#: assets/src/components/preview-qty.js:56
 msgid "Increase quantity"
 msgstr ""
 
-#: includes/frontend/class-assets.php:92
-#: includes/frontend/class-drawer-renderer.php:637
-#: assets/build/index.js:1
-#: assets/src/components/preview.js:237
+#: includes/frontend/class-assets.php:121
+#: includes/frontend/class-drawer-renderer.php:1170
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:574
 msgid "Coupon"
 msgstr ""
 
-#: includes/frontend/class-assets.php:93
-#: includes/frontend/class-drawer-renderer.php:640
+#: includes/frontend/class-assets.php:122
+#: includes/frontend/class-drawer-renderer.php:1173
 msgid "Remove coupon"
 msgstr ""
 
 #. translators: Screen-reader announcement after a cart change. {count}: number of items in the cart.
-#: includes/frontend/class-assets.php:95
+#: includes/frontend/class-assets.php:124
 msgid "Items in cart: {count}"
 msgstr ""
 
-#: includes/frontend/class-drawer-renderer.php:174
-msgid "Low-stock badge text, or an empty string when none applies."
+#: includes/frontend/class-drawer-renderer.php:233
+msgid "Progress toward the free shipping minimum order amount, or null when the bar is hidden. Only filled in for ShapedCart's own drawer requests."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:239
+msgid "Minimum order amount for free shipping, in minor units."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:243
+msgid "Amount left to spend, in minor units."
 msgstr ""
 
 #: includes/frontend/class-drawer-renderer.php:247
+msgid "Progress toward the minimum, from 0 to 100."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:251
+msgid "Whether the cart qualifies for free shipping."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:257
+msgid "What the cart saves (sale prices and coupons), in minor units, or null unless the drawer's Total row shows it. Only filled in for ShapedCart's own drawer requests."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:263
+msgid "The cart item keys of a variation swap made by this request, or null."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:269
+msgid "The line's key before the swap."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:273
+msgid "The line's key after it, which may be a line it merged into."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:356
+msgid "Low-stock badge text, or an empty string when none applies."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:362
+msgid "Link for the item's image and title in the drawer, or an empty string when the product is hidden from the catalog."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:368
+msgid "The tax label WooCommerce prints after the item's price, or an empty string."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:374
+msgid "What the drawer needs to change the item's variation: its parent product and current attribute values. Null when the item can't switch, or outside ShapedCart's own drawer requests."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:380
+msgid "Parent product ID."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:384
+msgid "The variation attributes, with the item's current raw values."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:390
+msgid "Attribute key, e.g. attribute_pa_color."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:394
+msgid "Attribute label."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:398
+msgid "Current value: a term slug, or a custom value as stored."
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:480
 msgid "Close cart"
 msgstr ""
 
-#: includes/frontend/class-triggers.php:115
-#: includes/frontend/class-triggers.php:181
+#: includes/frontend/class-drawer-renderer.php:740
+#: assets/build/index.js:10
+#: assets/build/index.js:11
+#: assets/frontend/drawer.js:841
+#: assets/src/components/preview-item.js:254
+#: assets/src/components/preview.js:472
+msgid "Details"
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:775
+#: assets/build/index.js:10
+#: assets/frontend/drawer.js:1020
+#: assets/frontend/drawer.js:1924
+#: assets/src/components/preview-item.js:531
+msgid "Edit"
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:778
+#: assets/build/index.js:10
+#: assets/build/index.js:11
+#: assets/frontend/drawer.js:1926
+#: assets/src/components/preview-item.js:546
+#: assets/src/components/preview-item.js:707
+msgid "Remove"
+msgstr ""
+
+#. translators: %d: a quantity, e.g. 2.
+#: includes/frontend/class-drawer-renderer.php:1062
+#: assets/build/index.js:10
+#: assets/frontend/drawer.js:1693
+#: assets/src/components/preview-qty.js:192
+#, php-format,js-format
+msgid "Qty: %d"
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:1075
+#: assets/build/index.js:10
+#: assets/frontend/drawer.js:1706
+#: assets/src/components/preview-qty.js:228
+msgid "Change quantity"
+msgstr ""
+
+#: includes/frontend/class-drawer-renderer.php:1238
+msgid "Progress toward free shipping"
+msgstr ""
+
+#: includes/frontend/class-triggers.php:135
+#: includes/frontend/class-triggers.php:512
 msgid "Open cart"
+msgstr ""
+
+#: includes/frontend/class-triggers.php:376
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:813
+msgid "View cart"
+msgstr ""
+
+#. translators: %d: number of items in the cart.
+#: includes/frontend/class-triggers.php:403
+#: assets/build/index.js:11
+#: assets/frontend/drawer.js:494
+#: assets/src/components/preview.js:708
+#, php-format,js-format
+msgid "%d item"
+msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/frontend/class-variation-switch.php:200
+msgid "Unknown cart action."
+msgstr ""
+
+#: includes/frontend/class-variation-switch.php:207
+msgid "This item is no longer in your cart."
+msgstr ""
+
+#: includes/frontend/class-variation-switch.php:212
+msgid "The options of this item can't be changed here."
+msgstr ""
+
+#: includes/frontend/class-variation-switch.php:252
+msgid "This option isn't available in this quantity."
+msgstr ""
+
+#: includes/frontend/class-variation-switch.php:263
+#: assets/build/index.js:11
+#: assets/frontend/drawer.js:1600
+#: assets/src/components/preview-item.js:624
+msgid "Couldn't update this item. Please try again."
 msgstr ""
 
 #: includes/rest/class-rest-controller.php:121
@@ -197,43 +367,43 @@ msgid "One or more settings values are invalid."
 msgstr ""
 
 #. translators: %s: field key
-#: includes/settings/class-settings-repository.php:130
+#: includes/settings/class-settings-repository.php:141
 #, php-format
 msgid "\"%s\" must be a valid hex color."
 msgstr ""
 
 #. translators: %s: field key
-#: includes/settings/class-settings-repository.php:148
+#: includes/settings/class-settings-repository.php:159
 #, php-format
 msgid "\"%s\" must be a number, optionally followed by a unit (px, %%, em, or rem)."
 msgstr ""
 
 #. translators: 1: unit, 2: field key
-#: includes/settings/class-settings-repository.php:162
+#: includes/settings/class-settings-repository.php:173
 #, php-format
 msgid "\"%1$s\" is not an allowed unit for \"%2$s\"."
 msgstr ""
 
 #. translators: %s: field key
-#: includes/settings/class-settings-repository.php:201
+#: includes/settings/class-settings-repository.php:212
 #, php-format
 msgid "\"%s\" must be an existing menu."
 msgstr ""
 
 #. translators: %s: field key
-#: includes/settings/class-settings-repository.php:214
+#: includes/settings/class-settings-repository.php:225
 #, php-format
 msgid "\"%s\" is not one of the allowed values."
 msgstr ""
 
 #. translators: %s: field key
-#: includes/settings/class-settings-repository.php:227
+#: includes/settings/class-settings-repository.php:238
 #, php-format
 msgid "\"%s\" must be a list."
 msgstr ""
 
 #. translators: 1: list item, 2: field key
-#: includes/settings/class-settings-repository.php:240
+#: includes/settings/class-settings-repository.php:251
 #, php-format
 msgid "\"%1$s\" is not an allowed value for \"%2$s\"."
 msgstr ""
@@ -248,727 +418,1458 @@ msgid "Breakpoint:"
 msgstr ""
 
 #: assets/build/index.js:1
-#: assets/src/components/fields.js:623
+#: assets/src/components/fields.js:493
+msgid "Reset to default"
+msgstr ""
+
+#. translators: %s: color setting name, e.g. Accent.
+#: assets/build/index.js:2
+#: assets/src/components/fields.js:495
+#, js-format
+msgid "Reset %s to default"
+msgstr ""
+
+#: assets/build/index.js:2
+#: assets/src/components/fields.js:555
+msgid "Select…"
+msgstr ""
+
+#. translators: %s: page or device name, e.g. Checkout.
+#: assets/build/index.js:3
+#: assets/src/components/fields.js:564
+#, js-format
+msgid "Remove %s"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/components/fields.js:624
+msgid "None"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/components/fields.js:720
 msgid "Copy shortcode"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/components/fields.js:615
+#: assets/build/index.js:3
+#: assets/src/components/fields.js:712
 msgid "Shortcode copied"
 msgstr ""
 
-#: assets/build/index.js:1
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:33
+#: assets/src/screens/side-cart.js:40
+msgid "Classic"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:34
+msgid "Midnight"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:35
+msgid "Neo-brutal"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:41
+#: assets/src/screens/side-cart.js:499
+msgid "Card"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:42
+msgid "Large image"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:43
+msgid "Equation"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:44
+msgid "Qty badge"
+msgstr ""
+
+#: assets/build/index.js:3
 #: assets/src/screens/side-cart.js:45
+msgid "Side remove"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:46
+msgid "Editorial"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:50
+msgid "Bordered"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:51
+msgid "Pill"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:52
+msgid "Round buttons"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:53
+msgid "Accent plus"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:54
+msgid "Dropdown"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:55
+msgid "Square buttons"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:56
+msgid "Badge expand"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:114
+msgid "Cart Style"
+msgstr ""
+
+#: assets/build/index.js:3
+#: assets/src/screens/side-cart.js:116
+msgid "Cart style"
+msgstr ""
+
+#. translators: %s: cart style name, e.g. Midnight.
+#: assets/build/index.js:4
+#: assets/src/screens/side-cart.js:65
+#, js-format
+msgid "%s style applied · colors updated"
+msgstr ""
+
+#: assets/build/index.js:4
+#: assets/src/screens/side-cart.js:127
+msgid "Some colors differ from this style."
+msgstr ""
+
+#. translators: %s: cart style name, e.g. Midnight.
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:73
+#, js-format
+msgid "%s colors restored"
+msgstr ""
+
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:129
+msgid "Reset to style colors"
+msgstr ""
+
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:134
 msgid "Basic Settings"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:47
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:136
 msgid "Opening"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:51
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:140
 msgid "Slide in from the right"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:52
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:141
 msgid "Slide in from the left"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:53
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:142
 msgid "Centre modal"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:56
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:145
 msgid "Cart Heading"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:57
-msgid "Show item count in heading"
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:146
+msgid "Show Item Count in Heading"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:58
-msgid "Show cart icon in heading"
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:147
+msgid "Show Cart Icon in Heading"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:60
-msgid "Auto-open on add"
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:150
+msgid "Heading Icon"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:61
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:158
+msgid "Auto-open on Add"
+msgstr ""
+
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:159
 msgid "The cart slides open every time a shopper adds a product."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:66
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:164
+msgid "Item Layout"
+msgstr ""
+
+#: assets/build/index.js:5
+#: assets/src/screens/side-cart.js:166
+msgid "Item layout"
+msgstr ""
+
+#. translators: %s: item layout name, e.g. Editorial.
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:84
+#, js-format
+msgid "%s layout applied"
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:176
 msgid "Cart Items"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:67
-msgid "Show variation attributes"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:178
+msgid "Product Name Word Limit"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:69
-msgid "Show regular price"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:179
+msgid "Shortens long product names and adds \"…\". Set to 0 to show the full name."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:70
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:180
+msgid "words"
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:186
+msgid "Show Variation Attributes"
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:188
+msgid "Show Regular Price"
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:189
 msgid "Shows the original price crossed out beside the sale price."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:74
-msgid "Show savings"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:193
+msgid "Show Savings"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:77
-#: assets/src/screens/side-cart.js:277
-msgid "Savings text"
+#: assets/build/index.js:6
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:196
+#: assets/src/screens/side-cart.js:479
+msgid "Savings Text"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:78
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:197
 msgid "Use {saving_percentage} or {saving_amount}."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:84
-msgid "Show custom details"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:203
+msgid "Show Custom Details"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:85
-msgid "Shows extra details added to a cart item, like a personalised name or gift message from a product add-on plugin."
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:204
+msgid "Displays extra details under each product name in the cart."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:90
-msgid "Show quantity selector"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:210
+msgid "Collapse Item Details"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:91
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:211
+msgid "Hides variation and custom details behind a \"Details\" link on each item."
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:217
+msgid "Show Quantity Selector"
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:218
 msgid "Turn off if you sell one-of-a-kind items. Products set to \"Sold individually\" never show it."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:96
-msgid "Show low stock badge"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:223
+msgid "Show Low Stock Badge"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:97
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:224
 msgid "Adds a badge to items running low, for products that track stock."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:104
-msgid "Show badge at or below"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:231
+msgid "Show Badge At or Below"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:105
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:232
 msgid "The badge appears once stock drops to this number."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:112
-msgid "Badge text"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:239
+msgid "Badge Text"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:113
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:240
 msgid "Use {qty} for the remaining stock."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:120
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:247
+#: assets/src/screens/side-cart.js:248
 msgid "Coupon Field"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:121
-msgid "Coupon field"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:252
+msgid "Default State"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:125
-msgid "Default state"
-msgstr ""
-
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:130
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:257
 msgid "Collapsed"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:131
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:258
 msgid "Expanded"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:134
-msgid "Coupon heading"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:261
+msgid "Coupon Heading"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:135
-msgid "Coupon field placeholder"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:262
+msgid "Coupon Field Placeholder"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:136
-msgid "Coupon button label"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:263
+msgid "Coupon Button Label"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:140
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:267
 msgid "Cart Summary"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:141
-msgid "Show subtotal"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:268
+msgid "Show Subtotal"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:143
-msgid "Subtotal label"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:270
+msgid "Subtotal Label"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:146
-msgid "Show shipping"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:273
+msgid "Shipping Fee"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:147
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:274
 msgid "Shows the calculated shipping cost, or \"Free!\" — only appears once shipping applies to the cart."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:152
-msgid "Shipping label"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:279
+msgid "Shipping Label"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:155
-msgid "Show total"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:282
+msgid "Show Total"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:156
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:283
 msgid "The cart’s grand total, after any applied discount."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:163
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:289
+msgid "Total Label"
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:291
 msgid "Display total as"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:168
-msgid "Total only"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:296
+msgid "Price only"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:169
-msgid "Total with savings"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:297
+msgid "Price with Savings"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:172
-msgid "Total label"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:302
+msgid "Savings Label"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:176
-msgid "Shipping note"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:303
+msgid "Use {saving_amount} where the amount goes."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:177
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:311
+msgid "Summary Note"
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:312
 msgid "The drawer has no address, so it cannot show a real shipping cost — this note explains why."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:182
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:317
 msgid "Checkout Section"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:183
-msgid "Checkout button label"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:318
+msgid "Checkout Button Label"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:185
-msgid "Show cart total on button"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:320
+msgid "Show Cart Total on Button"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:186
-msgid "Adds the cart total, after any applied discount, to the checkout button label."
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:321
+msgid "Adds the cart total to the checkout button label."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:190
-msgid "Continue shopping button"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:325
+msgid "Continue Shopping Button"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:193
-msgid "Continue shopping label"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:328
+msgid "Continue Shopping Label"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:195
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:330
 msgid "Behavior"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:200
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:335
 msgid "Close drawer"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:201
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:336
 msgid "Shop page"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:202
-#: assets/src/screens/side-cart.js:206
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:337
+#: assets/src/screens/side-cart.js:342
 msgid "Custom URL"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:210
-msgid "View cart button"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:343
+msgid "The page this button opens."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:212
-msgid "View cart label"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:351
+msgid "View Cart Button"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:215
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:353
+msgid "View Cart Label"
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:356
 msgid "Empty State"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:216
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:357
 msgid "Heading"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:217
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:358
 msgid "Message"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:218
-msgid "Button label"
+#: assets/build/index.js:6
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:359
+#: assets/src/screens/side-cart.js:597
+msgid "Button Label"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:224
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:365
 msgid "Layout"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:226
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:367
 msgid "Cart Width"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:235
-msgid "Corner radius"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:376
+msgid "Corner Radius"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:243
-msgid "Cart icon"
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:385
+msgid "Product Image Size"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:246
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:386
+msgid "Width and height of product images in the cart."
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:398
+msgid "Quantity Style"
+msgstr ""
+
+#: assets/build/index.js:6
+#: assets/src/screens/side-cart.js:400
+msgid "Quantity style"
+msgstr ""
+
+#. translators: %s: quantity style name, e.g. Pill.
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:95
+#, js-format
+msgid "%s quantity style applied"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:412
 msgid "Colors"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:247
-#: assets/src/screens/side-cart.js:344
+#: assets/build/index.js:7
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:413
+#: assets/src/screens/side-cart.js:697
+#: assets/src/screens/side-cart.js:712
 msgid "Background"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:248
-msgid "Primary text"
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:414
+msgid "Primary Text"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:250
-msgid "Secondary text"
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:416
+msgid "Secondary Text"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:251
-msgid "Used for labels, notes, and other secondary text."
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:417
+msgid "Used for labels, notes and other secondary text."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:256
-msgid "Borders & dividers"
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:423
+msgid "Borders & Dividers"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:257
-msgid "Used for item dividers, the header/footer lines, and field borders."
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:424
+msgid "Used for item dividers, the header and footer lines, and field borders."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:262
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:431
 msgid "Accent"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:263
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:432
 msgid "Colors every button and highlight in the cart."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:267
-msgid "Accent text"
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:437
+msgid "Accent Text"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:270
-msgid "Regular price"
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:441
+msgid "Header Background"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:271
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:442
+msgid "Background of the cart heading bar."
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:447
+msgid "Header Text"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:449
+msgid "Item Card Background"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:450
+msgid "Background of each product card in the cart."
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:460
+msgid "Secondary Button Background"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:461
+msgid "Used for the Continue Shopping and View Cart buttons."
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:466
+msgid "Secondary Button Text"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:471
+msgid "Regular Price"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:472
 msgid "Color of the crossed-out original price."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/components/preview.js:319
-#: assets/src/screens/side-cart.js:289
-msgid "Floating Cart"
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:483
+msgid "Low Stock Badge Background"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:295
-msgid "Position"
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:484
+msgid "Low Stock Badge Text"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:299
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:496
+msgid "Classic circle"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:497
+msgid "Total pill"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:498
+msgid "Side tab"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:500
+msgid "Product stack"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:501
+msgid "Bottom capsule"
+msgstr ""
+
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:504
 msgid "Bottom right"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:300
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:505
 msgid "Bottom left"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:301
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:506
 msgid "Middle right"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:302
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:507
 msgid "Middle left"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:306
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:534
 msgid "Offset"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:307
-msgid "How far the icon sits from the screen edges."
+#: assets/build/index.js:7
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:1026
+#: assets/src/screens/side-cart.js:545
+msgid "Floating Cart"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:314
-#: assets/src/screens/side-cart.js:365
-msgid "Show count badge"
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:550
+msgid "Button Style"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:316
-msgid "Hide when cart is empty"
+#: assets/build/index.js:7
+#: assets/src/screens/side-cart.js:552
+msgid "Floating cart button style"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:317
+#. translators: %s: floating cart style name, e.g. Side tab.
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:528
+#, js-format
+msgid "%s style applied"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:562
+msgid "Display"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:565
+msgid "Position"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:566
+msgid "It sits on the left or right edge of the screen."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:572
+msgid "How far the button sits from the screen edges."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:575
+msgid "Edge Gap"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:576
+msgid "Space between the card and the edge of the screen."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:584
+msgid "How far the card sits from the screen edges."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:587
+msgid "Bottom Offset"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:588
+msgid "How far the capsule sits from the bottom of the screen. It is always centered."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:596
+msgid "Tab Label"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:600
+msgid "Show Item Count"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:601
+#: assets/src/screens/side-cart.js:747
+msgid "Shows how many items are in the cart."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:607
+#: assets/src/screens/side-cart.js:752
+msgid "Show Cart Total"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:608
+msgid "Shows the cart amount on the floating cart."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:614
+msgid "Amount"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:616
+msgid "Total includes shipping, tax and discounts once they are known."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:620
+msgid "Subtotal"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:621
+msgid "Total"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:626
+msgid "Fly to Cart Animation"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:629
+msgid "Works only when Auto-open on Add is off (Side Cart). The opening drawer already confirms the add."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:630
+msgid "The product image flies into this button when a shopper adds to cart."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:637
+msgid "Animation Speed"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:642
+msgid "Fast"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:643
+msgid "Normal"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:648
+msgid "Hide when Cart Is Empty"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:649
 msgid "The icon stays hidden until a shopper adds something."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:322
-#: assets/src/screens/side-cart.js:372
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:654
+#: assets/src/screens/side-cart.js:757
 msgid "Hide on"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:323
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:655
 msgid "The icon will not appear on the pages you pick."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:328
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:660
 msgid "Device Visibility"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:333
-#: assets/src/screens/side-cart.js:385
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:667
+#: assets/src/screens/side-cart.js:770
 msgid "Cart Icon"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:335
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:668
+msgid "No icon. Only the count and total show."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/build/index.js:10
+#: assets/build/index.js:11
+#: assets/src/components/preview-item.js:580
+#: assets/src/components/preview-item.js:602
+#: assets/src/screens/side-cart.js:677
 msgid "Size"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:340
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:677
+msgid "Height"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:682
 msgid "Below 44px this is smaller than a comfortable tap target on mobile."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:343
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:686
 msgid "Radius"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:345
-#: assets/src/screens/side-cart.js:387
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:688
+msgid "Border Width"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:689
+msgid "Set to 0 for no border."
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:696
+msgid "Border Color"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:698
+#: assets/src/screens/side-cart.js:772
 msgid "Icon Color"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:346
-#: assets/src/screens/side-cart.js:388
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:699
+msgid "Icon and Text Color"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:702
+msgid "Total Background"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:703
+msgid "Total Text Color"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:708
+#: assets/src/screens/side-cart.js:773
 msgid "Count Badge Background"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:347
-#: assets/src/screens/side-cart.js:389
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:709
+#: assets/src/screens/side-cart.js:774
 msgid "Count Color"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:357
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:714
+msgid "Text Color"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:718
+msgid "Arrow Button Background"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:719
+msgid "Arrow Color"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:724
+msgid "Button Background"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:725
+msgid "Button Text"
+msgstr ""
+
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:737
 msgid "Select a menu"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/components/preview.js:345
-#: assets/src/screens/side-cart.js:360
+#: assets/build/index.js:8
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:1041
+#: assets/src/screens/side-cart.js:740
 msgid "Menu Cart"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:367
-msgid "Show cart total"
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:746
+msgid "Show Count Badge"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:368
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:753
 msgid "Shows the cart total beside the icon."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:374
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:759
 msgid "Add to Menu"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:375
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:760
 msgid "The cart menu item will be added as the last item in the menu."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:380
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:765
 msgid "Shortcode"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:380
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:765
 msgid "Paste this anywhere you want the cart icon to appear."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:386
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:771
 msgid "Icon Size"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:399
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:785
 msgid "Side cart"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/screens/side-cart.js:400
+#: assets/build/index.js:8
+#: assets/src/screens/side-cart.js:786
 msgid "Triggers"
 msgstr ""
 
-#: assets/build/index.js:1
+#: assets/build/index.js:8
+#: assets/src/screens/upsells.js:24
+msgid "Shipping is turned off in WooCommerce, so the bar stays hidden. Turn it on in your <a>shipping settings</a>."
+msgstr ""
+
+#. translators: %s: free shipping minimum order amount, e.g. "$75.00".
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:35
+#, js-format
+msgid "Free shipping goal: %s, taken from your WooCommerce <a>shipping settings</a>."
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:42
+msgid "Free shipping goals, taken from your WooCommerce <a>shipping settings</a>. Shoppers see the goal for their shipping zone:"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:29
+msgid "No free shipping method has a minimum order amount, so the bar stays hidden. Set one up in your WooCommerce <a>shipping settings</a>."
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:63
+msgid "Draws the free shipping progress as a ring around the floating cart button."
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:65
+msgid "Shows only when the floating cart uses the Classic circle style with the cart total off."
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:67
+msgid "The floating cart is turned off, so the ring will not show."
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:72
+msgid "Free shipping bar"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:83
+msgid "In-progress Label"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:84
+msgid "Use {remaining_amount} for the amount left to spend."
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:89
+msgid "Reached Label"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:94
+msgid "Placement"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:99
+msgid "Under header"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:100
+msgid "Under subtotal"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:104
+msgid "Progress Ring on Floating Cart"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:111
+msgid "Progress Tooltip"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:112
+msgid "Shows a short note beside the floating cart for 3 seconds after a shopper adds an item, and while they hover over it."
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:119
+msgid "Tooltip Text"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:120
+msgid "Use {remaining_amount} for the amount left. Once the goal is reached, the Reached Label shows instead."
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:130
+msgid "Background Color"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:131
+msgid "Fills the area behind the message and the bar."
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:136
+msgid "Progress Fill Color"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:137
+msgid "Track Color"
+msgstr ""
+
+#: assets/build/index.js:9
+#: assets/src/screens/upsells.js:139
+msgid "Bar Height"
+msgstr ""
+
+#: assets/build/index.js:9
 #: assets/src/screens/settings.js:15
 msgid "Enable ShapedCart"
 msgstr ""
 
-#: assets/build/index.js:1
+#: assets/build/index.js:9
 #: assets/src/screens/settings.js:16
 msgid "Turn this off and shoppers get your theme cart again; your settings are kept."
 msgstr ""
 
-#: assets/build/index.js:1
+#: assets/build/index.js:9
 #: assets/src/screens/settings.js:21
 msgid "Delete Data on Uninstall"
 msgstr ""
 
-#: assets/build/index.js:1
+#: assets/build/index.js:9
 #: assets/src/screens/settings.js:22
 msgid "Removes your settings when the plugin is deleted."
 msgstr ""
 
-#: assets/build/index.js:1
+#: assets/build/index.js:9
 #: assets/src/screens/settings.js:27
 msgid "Reset"
 msgstr ""
 
-#: assets/build/index.js:1
+#: assets/build/index.js:9
 #: assets/src/screens/settings.js:28
 msgid "Puts every setting back to its default."
 msgstr ""
 
-#: assets/build/index.js:1
+#: assets/build/index.js:9
 #: assets/src/screens/settings.js:29
 msgid "Reset All Settings"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/components/preview.js:340
-#: assets/src/components/preview.js:366
+#: assets/build/index.js:10
+#: assets/build/index.js:11
+#: assets/frontend/drawer.js:841
+#: assets/src/components/preview-item.js:253
+#: assets/src/components/preview.js:472
+msgid "Hide details"
+msgstr ""
+
+#: assets/build/index.js:10
+#: assets/frontend/drawer.js:984
+#: assets/src/components/preview-item.js:530
+msgid "Close"
+msgstr ""
+
+#: assets/build/index.js:10
+#: assets/build/index.js:11
+#: assets/src/components/preview-item.js:573
+#: assets/src/components/preview-item.js:603
+msgid "Color"
+msgstr ""
+
+#. translators: 1: attribute name, e.g. Size. 2: the value it changed to, e.g. M.
+#: assets/build/index.js:11
+#: assets/frontend/drawer.js:1430
+#: assets/src/components/preview-item.js:597
+#, js-format
+msgid "%1$s changed to %2$s."
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/frontend/drawer.js:1442
+#: assets/src/components/preview-item.js:609
+msgid "This option is out of stock."
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/frontend/drawer.js:1468
+#: assets/src/components/preview-item.js:650
+msgid "Updating…"
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/frontend/drawer.js:976
+#: assets/frontend/drawer.js:1468
+#: assets/src/components/preview-item.js:651
+msgid "Done"
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:1032
+msgid "Simulate add to cart"
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:1037
+#: assets/src/components/preview.js:1062
 msgid "Turned off"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/components/preview.js:390
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:1096
 msgid "Preview"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/components/preview.js:391
-#: assets/src/components/preview.js:394
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:1097
+#: assets/src/components/preview.js:1100
 msgid "A representation of the cart, not your live theme. Open your shop with a test cart to confirm the real thing."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/components/preview.js:404
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:1110
 msgid "Preview state"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/components/preview.js:406
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:1112
 msgid "With items"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/components/preview.js:407
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:1113
 msgid "Empty"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:17
-#: assets/src/app.js:213
+#: assets/build/index.js:11
+#: assets/src/components/preview.js:1114
+msgid "Goal reached"
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/src/components/confirm-dialog.js:122
+msgid "Cancel"
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/src/app.js:19
+#: assets/src/app.js:259
 msgid "Side Cart"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:53
+#: assets/build/index.js:11
+#: assets/src/app.js:20
+#: assets/src/app.js:260
+msgid "Upsells"
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/src/app.js:56
 msgid "Documentation"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:58
+#: assets/build/index.js:11
+#: assets/src/app.js:61
 msgid "Support"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:69
+#: assets/build/index.js:11
+#: assets/src/app.js:72
 msgid "Help and resources"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:206
+#: assets/build/index.js:11
+#: assets/src/app.js:251
 msgid "Loading…"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:229
+#: assets/build/index.js:11
+#: assets/src/app.js:276
 msgid "ShapedCart sections"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:178
+#: assets/build/index.js:11
+#: assets/src/app.js:215
 msgid "Settings saved."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:181
+#: assets/build/index.js:11
+#: assets/src/app.js:218
 msgid "Could not save settings."
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:249
+#: assets/build/index.js:11
+#: assets/src/app.js:296
 msgid "Saving…"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:249
+#: assets/build/index.js:11
+#: assets/src/app.js:296
 msgid "Save changes"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:255
-#: assets/src/app.js:256
+#: assets/build/index.js:11
+#: assets/src/app.js:302
+#: assets/src/app.js:303
 msgid "Hide preview"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:255
-#: assets/src/app.js:256
+#: assets/build/index.js:11
+#: assets/src/app.js:302
+#: assets/src/app.js:303
 msgid "Show preview"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:188
-msgid "Reset every ShapedCart setting to its default value? This cannot be undone."
+#: assets/build/index.js:11
+#: assets/src/app.js:360
+msgid "Reset all ShapedCart settings?"
 msgstr ""
 
-#: assets/build/index.js:1
-#: assets/src/app.js:194
+#: assets/build/index.js:11
+#: assets/src/app.js:361
+msgid "Every setting returns to its default. This cannot be undone."
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/src/app.js:362
+msgid "Yes, reset everything"
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/src/app.js:363
+msgid "Resetting…"
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/src/app.js:237
 msgid "Settings reset to defaults."
+msgstr ""
+
+#: assets/build/index.js:11
+#: assets/src/app.js:239
+msgid "Couldn’t reset settings. Please try again."
+msgstr ""
+
+#: assets/frontend/drawer.js:971
+msgid "Loading options…"
+msgstr ""
+
+#: assets/frontend/drawer.js:1048
+msgid "Couldn't load the options. Please try again."
+msgstr ""
+
+#. translators: %d: how many of the option are left.
+#: assets/frontend/drawer.js:1446
+#, js-format
+msgid "Only %d left in stock."
+msgstr ""
+
+#. translators: %s: the option's price.
+#: assets/frontend/drawer.js:1452
+#, js-format
+msgid "%s each"
 msgstr ""

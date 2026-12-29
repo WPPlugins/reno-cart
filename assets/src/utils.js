@@ -141,3 +141,20 @@ export function hsvToHex( h, s, v ) {
 	const toHex = ( n ) => ( '0' + Math.round( ( n + m ) * 255 ).toString( 16 ) ).slice( -2 );
 	return '#' + toHex( r ) + toHex( g ) + toHex( b );
 }
+
+/**
+ * Cut a product name to a number of words and add "…", as the storefront
+ * does (trimWords() in drawer.js, Drawer_Renderer::trim_words()).
+ *
+ * @param {string} text  Name.
+ * @param {number} limit Words to keep; 0 keeps the whole name.
+ * @return {string} The name as given when it has `limit` words or fewer.
+ */
+export function trimWords( text, limit ) {
+	const max = parseInt( limit, 10 ) || 0;
+	const words = String( text ).trim().split( /\s+/ );
+	if ( max < 1 || words.length <= max ) {
+		return text;
+	}
+	return words.slice( 0, max ).join( ' ' ) + '\u2026';
+}

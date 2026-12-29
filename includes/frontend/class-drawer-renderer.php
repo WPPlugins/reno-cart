@@ -11,6 +11,8 @@ namespace ShapedPlugin\ShapedCart\Frontend;
 
 use Automattic\WooCommerce\StoreApi\Schemas\V1\CartItemSchema;
 use Automattic\WooCommerce\StoreApi\Schemas\V1\CartSchema;
+use Automattic\WooCommerce\StoreApi\Utilities\QuantityLimits;
+use ShapedPlugin\ShapedCart\Cart_Savings;
 use ShapedPlugin\ShapedCart\Free_Shipping;
 use ShapedPlugin\ShapedCart\Icons;
 use ShapedPlugin\ShapedCart\Settings\Settings_Repository;
@@ -37,10 +39,21 @@ class Drawer_Renderer {
 	 * auto-open the drawer for the classic (non-AJAX) case, where the same
 	 * request that processes the add-to-cart form also renders this same
 	 * page's footer, with no separate event for frontend JS to listen for.
+	 * With auto-open off the drawer is marked `data-shaped-cart-just-added`
+	 * instead, which Fly to cart plays from.
 	 *
 	 * @var bool
 	 */
 	private $added_to_cart = false;
+
+	/**
+	 * What separates words for the product name word limit: exactly what
+	 * `\s` matches in JavaScript, so trim_words() and trimWords() in
+	 * drawer.js cut a name in the same places.
+	 *
+	 * @var string
+	 */
+	const WORD_SPACE = '[\t\n\x0B\f\r \x{00A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]';
 
 	/**
 	 * Allowed HTML for WooCommerce-core-generated markup (price/subtotal
@@ -50,7 +63,7 @@ class Drawer_Renderer {
 	 *
 	 * @return array<string, array<string, bool>>
 	 */
-	private static function html_allowlist() {
+	public static function html_allowlist() {
 		$allowed = wp_kses_allowed_html( 'post' );
 
 		$allowed['bdi'] = array( 'class' => true );
@@ -93,11 +106,18 @@ class Drawer_Renderer {
 	 * WooCommerce itself only does this for the cart/checkout/account pages
 	 * (and wherever its Mini-Cart block renders), which leaves product and
 	 * shop pages exposed on classic themes.
+	 *
+	 * An empty cart with a coupon counts too: WooCommerce keeps an applied
+	 * coupon after the last item is removed.
 	 */
 	public function keep_cart_pages_out_of_shared_caches() {
 		$settings = $this->settings->get();
 
-		if ( empty( $settings['enabled'] ) || ! function_exists( 'WC' ) || ! WC()->cart || WC()->cart->is_empty() ) {
+		if ( empty( $settings['enabled'] ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
+			return;
+		}
+
+		if ( WC()->cart->is_empty() && ! WC()->cart->get_applied_coupons() ) {
 			return;
 		}
 
@@ -164,35 +184,49 @@ class Drawer_Renderer {
 	/**
 	 * Store API data for the cart: free shipping progress, in minor units
 	 * like every other Store API amount, or null while the bar is off or has
-	 * nothing to show (see Free_Shipping::progress()).
+	 * nothing to show (see Free_Shipping::progress()); and the cart's
+	 * savings (Cart_Savings), in minor units, or null unless the Total row
+	 * shows them.
 	 *
 	 * Only drawer.js reads it, so it is worked out only for drawer.js's own
 	 * requests (the X-Shaped-Cart header). Every other Store API cart
 	 * response — the Cart and Checkout blocks, the Mini-Cart — would pay for
 	 * the zone, method and coupon lookups for nothing.
 	 *
-	 * @return array{free_shipping: array{threshold: int, remaining: int, percent: float, reached: bool}|null}
+	 * Also `switched`: the old and new cart item keys of a variation swap made
+	 * by this request (Variation_Switch), so drawer.js can find the line
+	 * again, or null.
+	 *
+	 * @return array{free_shipping: array{threshold: int, remaining: int, percent: float, reached: bool}|null, savings: int|null, switched: array{from: string, to: string}|null}
 	 */
 	public function store_api_cart_data() {
+		$data = array(
+			'free_shipping' => null,
+			'savings'       => null,
+			'switched'      => Variation_Switch::switched(),
+		);
+
 		if ( empty( $_SERVER[ Item_Data_Context::HEADER ] ) ) {
-			return array( 'free_shipping' => null );
+			return $data;
 		}
 
 		$settings = $this->settings->get();
 		$progress = ! empty( $settings['enabled'] ) && ! empty( $settings['freeShippingEnable'] ) ? Free_Shipping::progress() : null;
 
-		if ( null === $progress ) {
-			return array( 'free_shipping' => null );
-		}
-
-		return array(
-			'free_shipping' => array(
+		if ( null !== $progress ) {
+			$data['free_shipping'] = array(
 				'threshold' => Free_Shipping::to_minor_units( $progress['threshold'] ),
 				'remaining' => Free_Shipping::to_minor_units( $progress['remaining'] ),
 				'percent'   => $progress['percent'],
 				'reached'   => $progress['reached'],
-			),
-		);
+			);
+		}
+
+		if ( ! empty( $settings['enabled'] ) && ! empty( $settings['showTotal'] ) && 'regularSale' === $settings['totalStyle'] ) {
+			$data['savings'] = Free_Shipping::to_minor_units( Cart_Savings::amount() );
+		}
+
+		return $data;
 	}
 
 	/**
@@ -226,22 +260,96 @@ class Drawer_Renderer {
 					),
 				),
 			),
+			'savings'       => array(
+				'description' => __( 'What the cart saves (sale prices and coupons), in minor units, or null unless the drawer\'s Total row shows it. Only filled in for ShapedCart\'s own drawer requests.', 'reno-cart' ),
+				'type'        => array( 'integer', 'null' ),
+				'context'     => array( 'view', 'edit' ),
+				'readonly'    => true,
+			),
+			'switched'      => array(
+				'description' => __( 'The cart item keys of a variation swap made by this request, or null.', 'reno-cart' ),
+				'type'        => array( 'object', 'null' ),
+				'context'     => array( 'view', 'edit' ),
+				'readonly'    => true,
+				'properties'  => array(
+					'from' => array(
+						'description' => __( 'The line\'s key before the swap.', 'reno-cart' ),
+						'type'        => 'string',
+					),
+					'to'   => array(
+						'description' => __( 'The line\'s key after it, which may be a line it merged into.', 'reno-cart' ),
+						'type'        => 'string',
+					),
+				),
+			),
 		);
 	}
 
 	/**
 	 * Store API data for one cart item.
 	 *
+	 * `variation_switch` is what the Qty badge Edit panel needs to change the
+	 * line's variation (Variation_Switch::switch_data()), or null. Worked out
+	 * only for drawer.js's own requests while that layout is on, like the
+	 * free shipping data.
+	 *
 	 * @param array $cart_item Cart item data.
-	 * @return array{stock_badge: string}
+	 * @return array{stock_badge: string, permalink: string, variation_switch: array|null}
 	 */
 	public function store_api_item_data( $cart_item ) {
 		$settings = $this->settings->get();
 		$product  = isset( $cart_item['data'] ) ? $cart_item['data'] : null;
 
+		if ( ! $product instanceof \WC_Product ) {
+			return array(
+				'stock_badge'      => '',
+				'permalink'        => '',
+				'tax_label'        => '',
+				'variation_switch' => null,
+			);
+		}
+
 		return array(
-			'stock_badge' => ! empty( $settings['enabled'] ) && $product instanceof \WC_Product ? $this->stock_badge_text( $settings, $product ) : '',
+			'stock_badge'      => ! empty( $settings['enabled'] ) ? $this->stock_badge_text( $settings, $product ) : '',
+			'permalink'        => $this->item_permalink( $product, $cart_item, isset( $cart_item['key'] ) ? (string) $cart_item['key'] : '' ),
+			'tax_label'        => $this->line_tax_label( $product ),
+			'variation_switch' => ! empty( $_SERVER[ Item_Data_Context::HEADER ] ) ? $this->variation_switch( $settings, $cart_item ) : null,
 		);
+	}
+
+	/**
+	 * The tax label WC_Cart::get_product_subtotal() adds after a line's
+	 * price ("(incl. tax)" / "(ex. tax)"), or an empty string. The server
+	 * render prints it inside that price; drawer.js adds it after the line
+	 * total it works out from the Store API's prices.
+	 *
+	 * @param \WC_Product $product Line product.
+	 * @return string
+	 */
+	private function line_tax_label( \WC_Product $product ) {
+		$cart = WC()->cart;
+		if ( ! $cart || ! $product->is_taxable() || $cart->get_subtotal_tax() <= 0 ) {
+			return '';
+		}
+		if ( $cart->display_prices_including_tax() ) {
+			return wc_prices_include_tax() ? '' : WC()->countries->inc_tax_or_vat();
+		}
+		return wc_prices_include_tax() ? WC()->countries->ex_tax_or_vat() : '';
+	}
+
+	/**
+	 * Variation_Switch::switch_data() for a line, in the layout that has the
+	 * Edit panel (Qty badge); null in every other layout.
+	 *
+	 * @param array $s         Effective settings.
+	 * @param array $cart_item Cart item data.
+	 * @return array|null
+	 */
+	private function variation_switch( array $s, array $cart_item ) {
+		if ( empty( $s['enabled'] ) || 'qtybadge' !== $s['prodLayout'] ) {
+			return null;
+		}
+		return Variation_Switch::switch_data( $cart_item );
 	}
 
 	/**
@@ -251,11 +359,56 @@ class Drawer_Renderer {
 	 */
 	public function store_api_item_schema() {
 		return array(
-			'stock_badge' => array(
+			'stock_badge'      => array(
 				'description' => __( 'Low-stock badge text, or an empty string when none applies.', 'reno-cart' ),
 				'type'        => 'string',
 				'context'     => array( 'view', 'edit' ),
 				'readonly'    => true,
+			),
+			'permalink'        => array(
+				'description' => __( 'Link for the item\'s image and title in the drawer, or an empty string when the product is hidden from the catalog.', 'reno-cart' ),
+				'type'        => 'string',
+				'context'     => array( 'view', 'edit' ),
+				'readonly'    => true,
+			),
+			'tax_label'        => array(
+				'description' => __( 'The tax label WooCommerce prints after the item\'s price, or an empty string.', 'reno-cart' ),
+				'type'        => 'string',
+				'context'     => array( 'view', 'edit' ),
+				'readonly'    => true,
+			),
+			'variation_switch' => array(
+				'description' => __( 'What the drawer needs to change the item\'s variation: its parent product and current attribute values. Null when the item can\'t switch, or outside ShapedCart\'s own drawer requests.', 'reno-cart' ),
+				'type'        => array( 'object', 'null' ),
+				'context'     => array( 'view', 'edit' ),
+				'readonly'    => true,
+				'properties'  => array(
+					'parent'     => array(
+						'description' => __( 'Parent product ID.', 'reno-cart' ),
+						'type'        => 'integer',
+					),
+					'attributes' => array(
+						'description' => __( 'The variation attributes, with the item\'s current raw values.', 'reno-cart' ),
+						'type'        => 'array',
+						'items'       => array(
+							'type'       => 'object',
+							'properties' => array(
+								'key'   => array(
+									'description' => __( 'Attribute key, e.g. attribute_pa_color.', 'reno-cart' ),
+									'type'        => 'string',
+								),
+								'name'  => array(
+									'description' => __( 'Attribute label.', 'reno-cart' ),
+									'type'        => 'string',
+								),
+								'value' => array(
+									'description' => __( 'Current value: a term slug, or a custom value as stored.', 'reno-cart' ),
+									'type'        => 'string',
+								),
+							),
+						),
+					),
+				),
 			),
 		);
 	}
@@ -286,16 +439,21 @@ class Drawer_Renderer {
 		$is_modal   = 'modal' === $settings['cartOpen'];
 		$side_class = $is_modal ? 'shaped-cart--modal' : 'shaped-cart--' . ( 'left' === $settings['cartSide'] ? 'left' : 'right' );
 		$auto_open  = ! empty( $settings['autoOpen'] ) && $this->added_to_cart;
+		$just_added = empty( $settings['autoOpen'] ) && $this->added_to_cart;
 		$is_empty   = WC()->cart->is_empty();
 
+		// Classic and Midnight differ only in the colors their preset wrote;
+		// Neo-brutal also changes structure (drawer.css, "Cart styles").
+		$style_class = 'shaped-cart--style-' . $settings['cartStyle'];
+
 		?>
-		<div id="shaped-cart" class="shaped-cart <?php echo esc_attr( $side_class ); ?>" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="shaped-cart-heading" data-shaped-cart-hash="<?php echo esc_attr( WC()->cart->get_cart_hash() ); ?>" <?php echo $auto_open ? 'data-shaped-cart-auto-open="1"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
+		<div id="shaped-cart" class="shaped-cart <?php echo esc_attr( $side_class . ' ' . $style_class ); ?>" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="shaped-cart-heading" data-shaped-cart-hash="<?php echo esc_attr( WC()->cart->get_cart_hash() ); ?>" <?php echo $auto_open ? 'data-shaped-cart-auto-open="1"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?> <?php echo $just_added ? 'data-shaped-cart-just-added="1"' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
 			<div class="shaped-cart__overlay" data-shaped-cart-close="1"></div>
 			<div class="shaped-cart__panel" role="document">
 				<?php $this->render_header( $settings ); ?>
 				<?php $this->render_free_shipping_bar( $settings, 'header' ); ?>
 				<div class="shaped-cart__body shaped-cart__body--items" <?php echo $is_empty ? 'hidden' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
-					<div class="shaped-cart__items-list"><?php $this->render_items( $settings ); ?></div>
+					<div class="shaped-cart__items-list shaped-cart__items-list--<?php echo esc_attr( $settings['prodLayout'] ); ?>"><?php $this->render_items( $settings ); ?></div>
 					<?php $this->render_after_items(); ?>
 				</div>
 				<div class="shaped-cart__body shaped-cart__body--empty" <?php echo $is_empty ? '' : 'hidden'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
@@ -318,7 +476,7 @@ class Drawer_Renderer {
 		?>
 		<header class="shaped-cart__header">
 			<h2 id="shaped-cart-heading" class="shaped-cart__heading">
-				<?php if ( ! empty( $s['hdrShowIcon'] ) ) : ?>
+				<?php if ( ! empty( $s['hdrShowIcon'] ) && 'none' !== $s['hdrIconKey'] ) : ?>
 					<?php echo Icons::svg( $s['hdrIconKey'], 'shaped-cart__heading-icon' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() sanitizes its return value via wp_kses() before returning. ?>
 				<?php endif; ?>
 				<span><?php echo esc_html( $s['hdrTitle'] ); ?></span>
@@ -371,6 +529,18 @@ class Drawer_Renderer {
 	/**
 	 * One cart line item.
 	 *
+	 * Prints the same slots, in the same order, as renderItem() in
+	 * drawer.js, which rebuilds the list after every cart change; the parity
+	 * spec (tests/e2e/parity.spec.js) holds the two to it. Every layout uses
+	 * this one markup: the list wrapper's layout class decides with CSS which
+	 * slots show and where.
+	 *
+	 * - media: image (linked like the title), corner remove ×, qty badge
+	 * - body: title, details toggle, details (meta, item data), stock,
+	 *   quantity control, qty text, links ("Edit · Remove")
+	 * - price: regular and current line price, unit price, savings
+	 * - side remove button
+	 *
 	 * @param array  $s             Effective settings.
 	 * @param string $cart_item_key Cart item key.
 	 * @param array  $cart_item     Cart item data.
@@ -382,13 +552,17 @@ class Drawer_Renderer {
 		}
 
 		$quantity   = (int) $cart_item['quantity'];
-		$permalink  = $product->is_visible() ? get_permalink( $product->get_id() ) : '';
-		$image_html = $product->get_image( 'thumbnail' );
+		$limits     = self::qty_limits( $cart_item );
+		$permalink  = $this->item_permalink( $product, $cart_item, $cart_item_key );
+		$image_html = $product->get_image( 'large' === $s['prodLayout'] ? 'woocommerce_thumbnail' : 'thumbnail' );
+		$switch     = $this->variation_switch( $s, $cart_item );
 
 		printf(
-			'<li class="shaped-cart__item" data-shaped-cart-key="%s" data-shaped-cart-qty="%d">',
+			'<li class="shaped-cart__item" data-shaped-cart-key="%s" data-shaped-cart-qty="%d"%s>',
 			esc_attr( $cart_item_key ),
-			(int) $quantity
+			(int) $quantity,
+			// The parent product, for the Edit panel's variation selects.
+			$switch ? sprintf( ' data-shaped-cart-switch="%d"', (int) $switch['parent'] ) : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- an integer in a fixed attribute.
 		);
 
 		echo '<div class="shaped-cart__item-media">';
@@ -401,45 +575,238 @@ class Drawer_Renderer {
 			'<button type="button" class="shaped-cart__item-remove" data-shaped-cart-remove aria-label="%s"><svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M1.5 1.5 8.5 8.5M8.5 1.5 1.5 8.5"></path></svg></button>',
 			esc_attr__( 'Remove item', 'reno-cart' )
 		);
+		// Shown by the Qty badge layout. That layout hides the quantity control until
+		// Edit, so the badge itself tells screen readers the quantity.
+		printf(
+			'<span class="shaped-cart__item-qty-badge"><span class="screen-reader-text">%s</span> %d</span>',
+			esc_html__( 'Quantity', 'reno-cart' ),
+			(int) $quantity
+		);
 		echo '</div>';
 
 		echo '<div class="shaped-cart__item-body">';
 
 		$title = $product->is_type( 'variation' ) ? get_the_title( $product->get_parent_id() ) : $product->get_name();
+		$title = html_entity_decode( $title, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+		$shown = self::trim_words( $title, $s['prodNameWords'] );
+		// The full name is the tooltip only when the word limit cut it.
+		$title_attr = $shown !== $title ? sprintf( ' title="%s"', esc_attr( $title ) ) : '';
 
 		if ( $permalink ) {
-			printf( '<a class="shaped-cart__item-title" href="%s">%s</a>', esc_url( $permalink ), esc_html( $title ) );
+			printf( '<a class="shaped-cart__item-title" href="%s"%s>%s</a>', esc_url( $permalink ), $title_attr, esc_html( $shown ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $title_attr is built from esc_attr() above.
 		} else {
-			printf( '<span class="shaped-cart__item-title">%s</span>', esc_html( $title ) );
+			printf( '<span class="shaped-cart__item-title"%s>%s</span>', $title_attr, esc_html( $shown ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- $title_attr is built from esc_attr() above.
 		}
 
-		if ( ! empty( $s['prodShowVariation'] ) && ! empty( $cart_item['variation'] ) ) {
-			$meta = $this->format_variation_attributes( $cart_item );
-			if ( '' !== $meta ) {
-				echo wp_kses( '<div class="shaped-cart__item-meta">' . $meta . '</div>', self::html_allowlist() );
-			}
-		}
-
-		if ( ! empty( $s['prodShowItemData'] ) ) {
-			$item_data = $this->format_item_data( $cart_item );
-			if ( '' !== $item_data ) {
-				echo wp_kses( '<div class="shaped-cart__item-data">' . $item_data . '</div>', self::item_data_allowlist() );
-			}
-		}
-
+		$this->render_item_details( $s, $cart_item_key, $cart_item );
 		$this->render_item_stock_badge( $s, $product );
-		$this->render_item_controls( $s, $product, $quantity );
+		$this->render_item_controls( $s, $limits, $quantity, $cart_item_key );
+		// The quantity as text, for layouts that show it without a control.
+		printf( '<span class="shaped-cart__item-qty-text">%d</span>', (int) $quantity );
+		$this->render_item_links( $s, $limits, null !== $switch );
 
 		echo '</div>';
 
 		$this->render_item_price( $s, $product, $quantity );
 
+		printf(
+			'side' === $s['prodLayout']
+				? '<button type="button" class="shaped-cart__item-side-remove" data-shaped-cart-remove aria-label="%s"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg></button>'
+				: '<button type="button" class="shaped-cart__item-side-remove" data-shaped-cart-remove aria-label="%s"><svg width="16" height="16" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M1.5 1.5 8.5 8.5M8.5 1.5 1.5 8.5"></path></svg></button>',
+			esc_attr__( 'Remove item', 'reno-cart' )
+		);
+
 		echo '</li>';
 	}
 
 	/**
-	 * Format a cart item's selected variation attributes as
-	 * "Label: Value / Label: Value".
+	 * Cut a product name to a number of words and add "…". The same rule as
+	 * trimWords() in drawer.js: trim, split on runs of whitespace (as `\s`
+	 * in JavaScript), keep the first $limit words joined by one space. Not
+	 * wp_trim_words(), which counts characters in some locales; drawer.js
+	 * couldn't match that.
+	 *
+	 * @param string $text  Plain-text name, entities decoded.
+	 * @param int    $limit Words to keep; 0 keeps the whole name.
+	 * @return string The name as given when it has $limit words or fewer.
+	 */
+	public static function trim_words( $text, $limit ) {
+		$limit = (int) $limit;
+		if ( $limit < 1 ) {
+			return $text;
+		}
+
+		$space   = self::WORD_SPACE;
+		$trimmed = preg_replace( '/^' . $space . '+|' . $space . '+$/u', '', $text );
+		$words   = preg_split( '/' . $space . '+/u', (string) $trimmed, -1, PREG_SPLIT_NO_EMPTY );
+
+		if ( ! is_array( $words ) || count( $words ) <= $limit ) {
+			return $text;
+		}
+
+		return implode( ' ', array_slice( $words, 0, $limit ) ) . "\u{2026}";
+	}
+
+	/**
+	 * Whether an item gets a quantity control: the setting is on and
+	 * WooCommerce lets the line's quantity change (`editable`: false for
+	 * "Sold individually", and other plugins can filter it). The Store API
+	 * sends the same flag, so drawer.js uses the same rule.
+	 *
+	 * @param array $s      Effective settings.
+	 * @param array $limits The line's limits, from qty_limits().
+	 * @return bool
+	 */
+	private function has_qty_control( array $s, array $limits ) {
+		return ! empty( $s['prodShowQty'] ) && $limits['editable'];
+	}
+
+	/**
+	 * A line's quantity limits, from the WooCommerce call the Store API makes
+	 * for an item's `quantity_limits`, so this render and drawer.js's agree.
+	 *
+	 * @param array $cart_item Cart item.
+	 * @return array `minimum`, `maximum`, `multiple_of` (ints) and `editable`.
+	 */
+	private static function qty_limits( array $cart_item ) {
+		if ( class_exists( QuantityLimits::class ) && method_exists( QuantityLimits::class, 'get_cart_item_quantity_limits' ) ) {
+			$limits = ( new QuantityLimits() )->get_cart_item_quantity_limits( $cart_item );
+		} else {
+			$product = $cart_item['data'];
+			$maximum = $product->get_max_purchase_quantity();
+			$limits  = array(
+				'minimum'     => 1,
+				'maximum'     => $maximum > 0 ? $maximum : 9999,
+				'multiple_of' => 1,
+				'editable'    => ! $product->is_sold_individually(),
+			);
+		}
+		$multiple_of = max( 1, (int) $limits['multiple_of'] );
+		$minimum     = max( 1, (int) $limits['minimum'] );
+		return array(
+			'minimum'     => $minimum,
+			'maximum'     => max( $minimum, (int) $limits['maximum'] ),
+			'multiple_of' => $multiple_of,
+			'editable'    => (bool) $limits['editable'],
+		);
+	}
+
+	/**
+	 * The quantities the dropdown style offers: from the minimum in steps of
+	 * `multiple_of`, ten of them or up to the current quantity, capped at the
+	 * maximum. The current quantity is always listed, even when stock has
+	 * dropped below it. drawer.js's qtyOptions() matches it.
+	 *
+	 * @param array $limits   The line's limits, from qty_limits().
+	 * @param int   $quantity Current quantity.
+	 * @return int[]
+	 */
+	private static function qty_options( array $limits, $quantity ) {
+		$step    = $limits['multiple_of'];
+		$top     = min( $limits['maximum'], max( $limits['minimum'] + 9 * $step, $quantity ) );
+		$options = array();
+		for ( $value = $limits['minimum']; $value <= $top; $value += $step ) {
+			$options[] = $value;
+		}
+		if ( ! in_array( $quantity, $options, true ) ) {
+			$options[] = $quantity;
+			sort( $options );
+		}
+		return $options;
+	}
+
+	/**
+	 * The item's details, its variation attributes and custom data, in one
+	 * wrapper. With "Collapse item details" on, a toggle comes first and
+	 * the wrapper starts hidden; drawer.js keeps the ones a shopper opened
+	 * open across rebuilds.
+	 *
+	 * @param array  $s             Effective settings.
+	 * @param string $cart_item_key Cart item key.
+	 * @param array  $cart_item     Cart item data.
+	 */
+	private function render_item_details( array $s, $cart_item_key, array $cart_item ) {
+		$meta = '';
+		if ( ! empty( $s['prodShowVariation'] ) && ! empty( $cart_item['variation'] ) ) {
+			$meta = $this->format_variation_attributes( $cart_item );
+		}
+
+		$item_data = ! empty( $s['prodShowItemData'] ) ? $this->format_item_data( $cart_item ) : '';
+
+		if ( '' === $meta && '' === $item_data ) {
+			return;
+		}
+
+		$collapse = ! empty( $s['prodCollapseDetails'] );
+		$id       = 'shaped-cart-details-' . $cart_item_key;
+
+		if ( $collapse ) {
+			printf(
+				'<button type="button" class="shaped-cart__item-details-toggle" data-shaped-cart-details aria-expanded="false" aria-controls="%1$s">%2$s<span aria-hidden="true"> %3$s</span></button>',
+				esc_attr( $id ),
+				esc_html__( 'Details', 'reno-cart' ),
+				"\u{25BE}"
+			);
+			printf( '<div class="shaped-cart__item-details" id="%s" hidden>', esc_attr( $id ) );
+		} else {
+			echo '<div class="shaped-cart__item-details">';
+		}
+
+		if ( '' !== $meta ) {
+			echo wp_kses( '<div class="shaped-cart__item-meta">' . $meta . '</div>', self::html_allowlist() );
+		}
+
+		if ( '' !== $item_data ) {
+			echo wp_kses( '<div class="shaped-cart__item-data">' . $item_data . '</div>', self::item_data_allowlist() );
+		}
+
+		echo '</div>';
+	}
+
+	/**
+	 * The text links under an item, shown by the Qty badge layout ("Edit ·
+	 * Remove") and the Editorial layout ("Remove"). "Edit" opens the panel
+	 * drawer.js builds around the quantity control and the variation selects,
+	 * so it and its separator are left out when the item has neither
+	 * (decision D2).
+	 *
+	 * @param array $s          Effective settings.
+	 * @param array $limits     The line's limits, from qty_limits().
+	 * @param bool  $can_switch Whether the line can change its variation.
+	 */
+	private function render_item_links( array $s, array $limits, $can_switch ) {
+		echo '<div class="shaped-cart__item-links">';
+		if ( $can_switch || $this->has_qty_control( $s, $limits ) ) {
+			printf(
+				'<button type="button" class="shaped-cart__item-edit" data-shaped-cart-edit aria-expanded="false">%s</button><span class="shaped-cart__item-links-sep" aria-hidden="true">&middot;</span>',
+				esc_html__( 'Edit', 'reno-cart' )
+			);
+		}
+		printf( '<button type="button" class="shaped-cart__item-link-remove" data-shaped-cart-remove>%s</button>', esc_html__( 'Remove', 'reno-cart' ) );
+		echo '</div>';
+	}
+
+	/**
+	 * The link for an item's image and title, by WooCommerce's own mini-cart
+	 * rule: the product page (a variation's with the shopper's choices, "Any"
+	 * attributes included), '' when the product is hidden from the catalog,
+	 * and through the woocommerce_cart_item_permalink filter other plugins
+	 * use. drawer.js gets the same value from the Store API item data
+	 * (store_api_item_data()).
+	 *
+	 * @param \WC_Product $product       Cart item product.
+	 * @param array       $cart_item     Cart item data.
+	 * @param string      $cart_item_key Cart item key.
+	 * @return string
+	 */
+	private function item_permalink( \WC_Product $product, array $cart_item, $cart_item_key ) {
+		return (string) apply_filters( 'woocommerce_cart_item_permalink', $product->is_visible() ? $product->get_permalink( $cart_item ) : '', $cart_item, $cart_item_key );
+	}
+
+	/**
+	 * Format a cart item's selected variation attributes as one row per
+	 * attribute, "Label: Value", styled like the item data rows (label in
+	 * the text color, value muted).
 	 *
 	 * Deliberately not wc_get_formatted_cart_item_data(): that core helper
 	 * silently drops any attribute whose value already appears in the
@@ -476,10 +843,10 @@ class Drawer_Renderer {
 				continue;
 			}
 
-			$parts[] = esc_html( $label ) . ': ' . esc_html( $value );
+			$parts[] = '<div class="shaped-cart__item-meta-row"><span class="shaped-cart__item-meta-key">' . esc_html( $label ) . ':</span> <span class="shaped-cart__item-meta-value">' . esc_html( $value ) . '</span></div>';
 		}
 
-		return implode( ' / ', $parts );
+		return implode( '', $parts );
 	}
 
 	/**
@@ -582,18 +949,31 @@ class Drawer_Renderer {
 		echo '<div class="shaped-cart__item-price">';
 		echo '<div class="shaped-cart__item-price-row">';
 
+		$regular_args = array(
+			'qty'   => $quantity,
+			'price' => $product->get_regular_price(),
+		);
+
 		if ( ! empty( $s['showRegular'] ) && $product->is_on_sale() && '' !== $product->get_regular_price() ) {
-			$regular_line = wc_get_price_to_display( $product, array( 'qty' => $quantity, 'price' => $product->get_regular_price() ) );
-			echo wp_kses( '<span class="shaped-cart__item-price-regular">' . wc_price( $regular_line ) . '</span>', self::html_allowlist() );
+			echo wp_kses( '<span class="shaped-cart__item-price-regular">' . wc_price( wc_get_price_to_display( $product, $regular_args ) ) . '</span>', self::html_allowlist() );
 		}
 
 		echo wp_kses( '<span class="shaped-cart__item-price-current">' . WC()->cart->get_product_subtotal( $product, $quantity ) . '</span>', self::html_allowlist() );
 
 		echo '</div>';
 
+		// "× $24.00 =", for layouts that show the line as an equation.
+		echo wp_kses( '<span class="shaped-cart__item-unit">&times; ' . WC()->cart->get_product_price( $product ) . ' =</span>', self::html_allowlist() );
+
 		if ( ! empty( $s['prodSavings'] ) && $product->is_on_sale() ) {
-			$regular = (float) wc_get_price_to_display( $product, array( 'qty' => $quantity, 'price' => $product->get_regular_price() ) );
-			$sale    = (float) wc_get_price_to_display( $product, array( 'qty' => $quantity, 'price' => $product->get_sale_price() ) );
+			$regular = (float) wc_get_price_to_display( $product, $regular_args );
+			$sale    = (float) wc_get_price_to_display(
+				$product,
+				array(
+					'qty'   => $quantity,
+					'price' => $product->get_sale_price(),
+				)
+			);
 
 			if ( $regular > 0 && $sale < $regular ) {
 				$percentage = (string) round( ( ( $regular - $sale ) / $regular ) * 100 );
@@ -648,30 +1028,103 @@ class Drawer_Renderer {
 	}
 
 	/**
-	 * Quantity stepper for one item. Removal is the icon button on the
-	 * thumbnail — see render_item().
+	 * The item's quantity control, unless has_qty_control() says it has none.
 	 *
-	 * Nothing renders when the "Show quantity selector" setting is off, or
-	 * the product is "Sold individually" (WooCommerce rejects any quantity
-	 * above 1 for it anyway).
-	 *
-	 * @param array       $s        Effective settings.
-	 * @param \WC_Product $product  Product.
-	 * @param int         $quantity Current quantity.
+	 * @param array  $s        Effective settings.
+	 * @param array  $limits   The line's limits, from qty_limits().
+	 * @param int    $quantity Current quantity.
+	 * @param string $key      Cart item key.
 	 */
-	private function render_item_controls( array $s, \WC_Product $product, $quantity ) {
-		if ( empty( $s['prodShowQty'] ) || $product->is_sold_individually() ) {
+	private function render_item_controls( array $s, array $limits, $quantity, $key ) {
+		if ( ! $this->has_qty_control( $s, $limits ) ) {
 			return;
 		}
-		?>
-		<div class="shaped-cart__item-controls">
-			<div class="shaped-cart__qty" role="group" aria-label="<?php esc_attr_e( 'Quantity', 'reno-cart' ); ?>">
-				<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-decrease aria-label="<?php esc_attr_e( 'Decrease quantity', 'reno-cart' ); ?>" <?php disabled( $quantity <= 1 ); ?>>&minus;</button>
-				<input type="number" inputmode="numeric" min="1" class="shaped-cart__qty-input" value="<?php echo esc_attr( (string) $quantity ); ?>" aria-label="<?php esc_attr_e( 'Quantity', 'reno-cart' ); ?>">
-				<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-increase aria-label="<?php esc_attr_e( 'Increase quantity', 'reno-cart' ); ?>">+</button>
-			</div>
-		</div>
-		<?php
+
+		echo '<div class="shaped-cart__item-controls">';
+		$this->render_qty_control( $s['qtyStyle'], $limits, $quantity, $key );
+		echo '</div>';
+	}
+
+	/**
+	 * The quantity control in one style: the same markup as renderQty() in
+	 * drawer.js. The steppers share one markup and the
+	 * `shaped-cart__qty--{style}` modifier decides their look. Dropdown is a
+	 * select; Badge expand is a chip that opens a stepper printed hidden. The
+	 * data attributes are what drawer.js's handlers act on.
+	 *
+	 * @param string $style    Quantity style (Settings_Schema qtyStyle).
+	 * @param array  $limits   The line's limits, from qty_limits().
+	 * @param int    $quantity Current quantity.
+	 * @param string $key      Cart item key.
+	 */
+	private function render_qty_control( $style, array $limits, $quantity, $key ) {
+		if ( 'dropdown' === $style ) {
+			printf( '<div class="shaped-cart__qty shaped-cart__qty--dropdown"><select class="shaped-cart__qty-select" aria-label="%s">', esc_attr__( 'Quantity', 'reno-cart' ) );
+			foreach ( self::qty_options( $limits, $quantity ) as $value ) {
+				printf(
+					'<option value="%1$d"%2$s>%3$s</option>',
+					(int) $value,
+					$value === $quantity ? ' selected' : '',
+					/* translators: %d: a quantity, e.g. 2. */
+					esc_html( sprintf( __( 'Qty: %d', 'reno-cart' ), $value ) )
+				);
+			}
+			echo '</select></div>';
+			return;
+		}
+
+		if ( 'badge' === $style ) {
+			$stepper_id = 'shaped-cart-qty-' . $key;
+			echo '<div class="shaped-cart__qty shaped-cart__qty--badge">';
+			printf(
+				'<button type="button" class="shaped-cart__qty-chip" data-shaped-cart-qty-expand aria-expanded="false" aria-controls="%1$s"><span class="screen-reader-text">%2$s</span> <span aria-hidden="true">&times;</span>%3$d</button>',
+				esc_attr( $stepper_id ),
+				esc_html__( 'Change quantity', 'reno-cart' ),
+				(int) $quantity
+			);
+			$this->render_qty_stepper( 'shaped-cart__qty-stepper', $limits, $quantity, $stepper_id );
+			echo '</div>';
+			return;
+		}
+
+		$this->render_qty_stepper( 'shaped-cart__qty shaped-cart__qty--' . $style, $limits, $quantity, '' );
+	}
+
+	/**
+	 * The − / number / + stepper. − is disabled at the minimum and + at the
+	 * maximum; the number field carries the same limits.
+	 *
+	 * @param string $class_name Wrapper classes.
+	 * @param array  $limits     The line's limits, from qty_limits().
+	 * @param int    $quantity   Current quantity.
+	 * @param string $id         Wrapper id, '' for none. With one, the stepper starts hidden (Badge expand).
+	 */
+	private function render_qty_stepper( $class_name, array $limits, $quantity, $id ) {
+		printf(
+			'<div class="%1$s" role="group" aria-label="%2$s"%3$s>',
+			esc_attr( $class_name ),
+			esc_attr__( 'Quantity', 'reno-cart' ),
+			$id ? ' id="' . esc_attr( $id ) . '" hidden' : '' // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built from esc_attr() and a fixed literal.
+		);
+		printf(
+			'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-decrease aria-label="%1$s"%2$s>&minus;</button>',
+			esc_attr__( 'Decrease quantity', 'reno-cart' ),
+			$quantity - $limits['multiple_of'] < $limits['minimum'] ? ' disabled' : ''
+		);
+		printf(
+			'<input type="number" inputmode="numeric" class="shaped-cart__qty-input" min="%1$d" max="%2$d" step="%3$d" value="%4$d" aria-label="%5$s">',
+			(int) $limits['minimum'],
+			(int) $limits['maximum'],
+			(int) $limits['multiple_of'],
+			(int) $quantity,
+			esc_attr__( 'Quantity', 'reno-cart' )
+		);
+		printf(
+			'<button type="button" class="shaped-cart__qty-btn" data-shaped-cart-qty-increase aria-label="%1$s"%2$s>+</button>',
+			esc_attr__( 'Increase quantity', 'reno-cart' ),
+			$quantity + $limits['multiple_of'] > $limits['maximum'] ? ' disabled' : ''
+		);
+		echo '</div>';
 	}
 
 	/**
@@ -683,7 +1136,8 @@ class Drawer_Renderer {
 		?>
 		<div class="shaped-cart__empty">
 			<span class="shaped-cart__empty-icon">
-				<?php echo Icons::svg( $s['hdrIconKey'], 'shaped-cart__empty-icon-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() sanitizes its return value via wp_kses() before returning. ?>
+				<?php // With the heading icon set to None, the empty state still shows one: the brand icon, as in the design. ?>
+				<?php echo Icons::svg( 'none' === $s['hdrIconKey'] ? 'shaped' : $s['hdrIconKey'], 'shaped-cart__empty-icon-svg' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Icons::svg() sanitizes its return value via wp_kses() before returning. ?>
 			</span>
 			<h3><?php echo esc_html( $s['emptyHeading'] ); ?></h3>
 			<p><?php echo esc_html( $s['emptyMessage'] ); ?></p>
@@ -704,7 +1158,11 @@ class Drawer_Renderer {
 	private function render_footer( array $s, $is_empty ) {
 		?>
 		<footer class="shaped-cart__footer" <?php echo $is_empty ? 'hidden' : ''; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- fixed literal string chosen by a boolean, no dynamic data. ?>>
-			<?php if ( ! empty( $s['couponEnable'] ) ) : $this->render_coupon( $s ); endif; ?>
+			<?php
+			if ( ! empty( $s['couponEnable'] ) ) {
+				$this->render_coupon( $s );
+			}
+			?>
 
 			<?php if ( ! empty( $s['showSubtotal'] ) ) : ?>
 				<div class="shaped-cart__row shaped-cart__row--subtotal">
@@ -713,7 +1171,8 @@ class Drawer_Renderer {
 				</div>
 			<?php endif; ?>
 
-			<?php foreach ( WC()->cart->get_coupons() as $code => $coupon ) : ?>
+			<?php // An emptied cart keeps its coupons; a cache that ignores no-cache headers would store their codes. ?>
+			<?php foreach ( $is_empty ? array() : WC()->cart->get_coupons() as $code => $coupon ) : ?>
 				<div class="shaped-cart__row shaped-cart__row--discount">
 					<div class="shaped-cart__coupon-chip-wrap">
 						<span class="shaped-cart__coupon-static-label"><?php esc_html_e( 'Coupon', 'reno-cart' ); ?></span>
@@ -722,7 +1181,7 @@ class Drawer_Renderer {
 							<button type="button" class="shaped-cart__coupon-remove" data-shaped-cart-remove-coupon="<?php echo esc_attr( $code ); ?>" aria-label="<?php esc_attr_e( 'Remove coupon', 'reno-cart' ); ?>">&times;</button>
 						</span>
 					</div>
-					<span class="shaped-cart__discount-amount">&minus; <?php echo wp_kses( wc_price( WC()->cart->get_coupon_discount_amount( $code ) ), self::html_allowlist() ); ?></span>
+					<span class="shaped-cart__discount-amount">&minus; <?php echo wp_kses( wc_price( WC()->cart->get_coupon_discount_amount( $code, ! WC()->cart->display_prices_including_tax() ) ), self::html_allowlist() ); ?></span>
 				</div>
 			<?php endforeach; ?>
 
@@ -736,17 +1195,14 @@ class Drawer_Renderer {
 			<?php $this->render_free_shipping_bar( $s, 'subtotal' ); ?>
 
 			<?php if ( ! empty( $s['showTotal'] ) ) : ?>
-				<?php
-				$total_discount     = (float) WC()->cart->get_discount_total() + (float) WC()->cart->get_discount_tax();
-				$show_total_regular = 'regularSale' === $s['totalStyle'] && $total_discount > 0;
-				?>
 				<div class="shaped-cart__row shaped-cart__row--total">
 					<span><?php echo esc_html( $s['totalLabel'] ); ?></span>
-					<span class="shaped-cart__row-price">
-						<?php if ( $show_total_regular ) : ?>
-							<span class="shaped-cart__item-price-regular" data-shaped-cart-total-regular><?php echo wp_kses( wc_price( (float) WC()->cart->get_total( 'edit' ) + $total_discount ), self::html_allowlist() ); ?></span>
-						<?php endif; ?>
+					<span class="shaped-cart__total-amounts">
 						<span class="shaped-cart__item-price-current" data-shaped-cart-grand-total><?php echo wp_kses( WC()->cart->get_total(), self::html_allowlist() ); ?></span>
+						<?php if ( 'regularSale' === $s['totalStyle'] ) : ?>
+							<?php $savings = Cart_Savings::amount(); ?>
+							<span class="shaped-cart__savings" data-shaped-cart-savings<?php echo $savings > 0 ? '' : ' hidden'; ?>><?php echo wp_kses( $savings > 0 ? self::savings_label_markup( $s['savingsLabel'], $savings ) : '', self::html_allowlist() ); ?></span>
+						<?php endif; ?>
 					</span>
 				</div>
 			<?php endif; ?>
@@ -816,6 +1272,32 @@ class Drawer_Renderer {
 	}
 
 	/**
+	 * The Total row's savings text: the label with each {saving_amount}
+	 * filled in as a price, the amount after the label when it has no
+	 * placeholder, or the amount alone for an empty label. The caller passes
+	 * it through wp_kses() with html_allowlist(). savingsHtml() in drawer.js
+	 * builds the same.
+	 *
+	 * @param string $label  The Savings Label setting.
+	 * @param float  $amount Cart_Savings::amount().
+	 * @return string
+	 */
+	private static function savings_label_markup( $label, $amount ) {
+		$price = wc_price( $amount );
+		$label = trim( $label );
+		if ( '' === $label ) {
+			return $price;
+		}
+
+		$parts = explode( '{saving_amount}', $label );
+		if ( 1 === count( $parts ) ) {
+			return esc_html( $label ) . ' ' . $price;
+		}
+
+		return implode( $price, array_map( 'esc_html', $parts ) );
+	}
+
+	/**
 	 * Collapsed/expanded coupon code field.
 	 *
 	 * @param array $s Effective settings.
@@ -855,7 +1337,7 @@ class Drawer_Renderer {
 			<a class="shaped-cart__checkout-btn" href="<?php echo esc_url( wc_get_checkout_url() ); ?>">
 				<?php echo esc_html( $s['checkoutLabel'] ); ?>
 				<?php if ( ! empty( $s['checkoutTotal'] ) ) : ?>
-					&middot; <span data-shaped-cart-checkout-total><?php echo wp_kses( WC()->cart->get_total(), self::html_allowlist() ); ?></span>
+					&middot;&nbsp;<span data-shaped-cart-checkout-total><?php // The button is a flex box, which drops a plain space here. ?><?php echo wp_kses( WC()->cart->get_total(), self::html_allowlist() ); ?></span>
 				<?php endif; ?>
 			</a>
 			<div class="shaped-cart__secondary-actions">

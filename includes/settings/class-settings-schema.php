@@ -26,6 +26,12 @@ class Settings_Schema {
 
 	const ICON_KEYS = array( 'shaped', 'cart', 'cart_slim', 'cart_plus', 'cart_bars', 'bag', 'basket_handle', 'basket_lines' );
 
+	/**
+	 * Icon keys for the heading icon and the bubble icon, which may also be
+	 * 'none' (no icon). The menu cart icon can't: it would leave nothing to click.
+	 */
+	const ICON_KEYS_WITH_NONE = array( 'shaped', 'cart', 'cart_slim', 'cart_plus', 'cart_bars', 'bag', 'basket_handle', 'basket_lines', 'none' );
+
 	const PAGE_KEYS = array( 'cart', 'checkout', 'thankyou', 'account', 'blog' );
 
 	const DIMENSION_UNITS = array( 'px', '%', 'em', 'rem' );
@@ -51,6 +57,15 @@ class Settings_Schema {
 			'enabled'                 => array(
 				'type'    => 'bool',
 				'default' => true,
+			),
+
+			// Cart Drawer — Cart Style. Picking a style in the admin also writes
+			// its preset colors; the key itself adds the style's own CSS
+			// (shaped-cart--style-{id}).
+			'cartStyle'               => array(
+				'type'    => 'enum',
+				'default' => 'classic',
+				'enum'    => array( 'classic', 'midnight', 'neo' ),
 			),
 
 			// Cart Drawer — Basic Settings.
@@ -120,6 +135,34 @@ class Settings_Schema {
 				'type'    => 'string',
 				'default' => 'Only {qty} Items left',
 			),
+			'prodLayout'              => array(
+				'type'    => 'enum',
+				'default' => 'classic',
+				'enum'    => array( 'classic', 'cards', 'large', 'equation', 'qtybadge', 'side', 'editorial' ),
+			),
+			// Words of the product name to show; 0 shows the whole name.
+			'prodNameWords'           => array(
+				'type'    => 'int',
+				'default' => 0,
+				'min'     => 0,
+				'max'     => 50,
+			),
+			'prodCollapseDetails'     => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			// Product image width and height, in px.
+			'prodImgSize'             => array(
+				'type'    => 'int',
+				'default' => 56,
+				'min'     => 32,
+				'max'     => 140,
+			),
+			'qtyStyle'                => array(
+				'type'    => 'enum',
+				'default' => 'bordered',
+				'enum'    => array( 'bordered', 'pill', 'round', 'accent', 'dropdown', 'square', 'badge' ),
+			),
 
 			// Cart Drawer — Coupon Field.
 			'couponEnable'            => array(
@@ -173,6 +216,11 @@ class Settings_Schema {
 			'totalLabel'              => array(
 				'type'    => 'string',
 				'default' => 'Total',
+			),
+			// The savings line under the total (totalStyle regularSale).
+			'savingsLabel'            => array(
+				'type'    => 'string',
+				'default' => 'You save {saving_amount}',
 			),
 			'sumNote'                 => array(
 				'type'    => 'string',
@@ -263,7 +311,7 @@ class Settings_Schema {
 			'hdrIconKey'              => array(
 				'type'    => 'enum',
 				'default' => 'shaped',
-				'enum'    => self::ICON_KEYS,
+				'enum'    => self::ICON_KEYS_WITH_NONE,
 			),
 			'cartBg'                  => array(
 				'type'    => 'color',
@@ -300,6 +348,37 @@ class Settings_Schema {
 			'cartSaveColor'           => array(
 				'type'    => 'color',
 				'default' => '#2f8f4e',
+			),
+			// Secondary buttons (Continue shopping, View cart).
+			'cartBtn2Bg'              => array(
+				'type'    => 'color',
+				'default' => '#ffffff',
+			),
+			'cartBtn2Color'           => array(
+				'type'    => 'color',
+				'default' => '#141618',
+			),
+			// Low stock badge.
+			'stockBg'                 => array(
+				'type'    => 'color',
+				'default' => '#fdf0e8',
+			),
+			'stockColor'              => array(
+				'type'    => 'color',
+				'default' => '#8c3a1f',
+			),
+			// Neo-brutal style: header bar and item cards.
+			'cartHdrBg'               => array(
+				'type'    => 'color',
+				'default' => '#ffffff',
+			),
+			'cartHdrText'             => array(
+				'type'    => 'color',
+				'default' => '#141618',
+			),
+			'cartItemBg'              => array(
+				'type'    => 'color',
+				'default' => '#ffffff',
 			),
 
 			// Triggers — Floating bubble.
@@ -347,7 +426,7 @@ class Settings_Schema {
 			'bubbleIcon'              => array(
 				'type'    => 'enum',
 				'default' => 'shaped',
-				'enum'    => self::ICON_KEYS,
+				'enum'    => self::ICON_KEYS_WITH_NONE,
 			),
 			'bubbleSize'              => array(
 				'type'    => 'dimension',
@@ -378,6 +457,59 @@ class Settings_Schema {
 			'bubbleCountColor'        => array(
 				'type'    => 'color',
 				'default' => '#ffffff',
+			),
+			'bubbleStyle'             => array(
+				'type'    => 'enum',
+				'default' => 'circle',
+				'enum'    => array( 'circle', 'pill', 'tab', 'card', 'stack', 'capsule' ),
+			),
+			'bubbleShowTotal'         => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'bubbleTotalType'         => array(
+				'type'    => 'enum',
+				'default' => 'subtotal',
+				'enum'    => array( 'subtotal', 'total' ),
+			),
+			// Border around the button, in px; 0 is none.
+			'bubbleBorderWidth'       => array(
+				'type'    => 'int',
+				'default' => 0,
+				'min'     => 0,
+				'max'     => 8,
+			),
+			'bubbleBorderColor'       => array(
+				'type'    => 'color',
+				'default' => '#ffffff',
+			),
+			// Light surface of the card, stack and capsule styles.
+			'bubbleSurface'           => array(
+				'type'    => 'color',
+				'default' => '#ffffff',
+			),
+			'bubbleSurfaceText'       => array(
+				'type'    => 'color',
+				'default' => '#141618',
+			),
+			'bubbleTabLabel'          => array(
+				'type'    => 'string',
+				'default' => 'Cart',
+			),
+			'bubbleCapLabel'          => array(
+				'type'    => 'string',
+				'default' => 'View cart',
+			),
+			// Fly to cart: the product image flies to the button on add.
+			'bubbleFly'               => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			// fast = 550 ms, normal = 800 ms.
+			'bubbleFlySpeed'          => array(
+				'type'    => 'enum',
+				'default' => 'fast',
+				'enum'    => array( 'fast', 'normal' ),
 			),
 
 			// Triggers — Menu cart.
@@ -460,6 +592,24 @@ class Settings_Schema {
 				'default' => 8,
 				'min'     => 2,
 				'max'     => 24,
+			),
+			// Progress ring around the circle floating cart, and its tooltip.
+			'freeShippingRing'        => array(
+				'type'    => 'bool',
+				'default' => false,
+			),
+			'freeShippingRingTip'     => array(
+				'type'    => 'bool',
+				'default' => true,
+			),
+			'freeShippingRingTipText' => array(
+				'type'    => 'inline_html',
+				'default' => '{remaining_amount} to free shipping',
+			),
+			// The bar's own background (until 1.0.0 it showed cartBg).
+			'freeShippingBg'          => array(
+				'type'    => 'color',
+				'default' => '#ffffff',
 			),
 
 			// Settings — Advanced.

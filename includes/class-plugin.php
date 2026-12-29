@@ -95,6 +95,10 @@ final class Plugin {
 		new Frontend\Triggers( $settings );
 		new Frontend\Assets( $settings );
 
+		// The Qty badge Edit panel's variation switching, on the Store API's
+		// cart/extensions route. REST requests too, like the class below.
+		new Frontend\Variation_Switch();
+
 		// Cart-page context for add-ons that only emit item data on is_cart().
 		// Registered unconditionally: it also has to run on drawer.js's Store
 		// API (REST) requests, not just on storefront page loads.

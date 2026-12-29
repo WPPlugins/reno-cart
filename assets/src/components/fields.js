@@ -5,7 +5,7 @@
  * fields, swatch+hex color fields, etc.) matches the source design system.
  */
 import { useState, useRef, useEffect } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import {
 	parseDimension,
 	formatDimension,
@@ -428,10 +428,20 @@ function ColorPickerPopover( { hex, alpha, onPick } ) {
 	);
 }
 
-export function Color( { label, help, value, onChange, canReset, onReset } ) {
+/**
+ * @param {Object}   props
+ * @param {string}   props.label
+ * @param {string}   props.help
+ * @param {string}   props.value
+ * @param {Function} props.onChange
+ * @param {string}   props.resetTo  The color the reset icon restores; the icon
+ *                                  shows while the value differs from it.
+ */
+export function Color( { label, help, value, onChange, resetTo } ) {
 	const [ open, setOpen ] = useState( false );
 	const wrapRef = useRef( null );
 	const { hex, alpha } = parseHexAlpha( value );
+	const canReset = !! resetTo && String( value ).toLowerCase() !== String( resetTo ).toLowerCase();
 
 	useEffect( () => {
 		if ( ! open ) {
@@ -480,9 +490,10 @@ export function Color( { label, help, value, onChange, canReset, onReset } ) {
 					<button
 						type="button"
 						className="shaped-cart-color__reset"
-						title="Reset to default"
-						aria-label={ 'Reset ' + label }
-						onClick={ onReset }
+						title={ __( 'Reset to default', 'reno-cart' ) }
+						/* translators: %s: color setting name, e.g. Accent. */
+						aria-label={ sprintf( __( 'Reset %s to default', 'reno-cart' ), label ) }
+						onClick={ () => onChange( resetTo ) }
 					>
 						<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
 							<path d="M3 12a9 9 0 1 0 3-6.7" />
@@ -499,6 +510,7 @@ export function Color( { label, help, value, onChange, canReset, onReset } ) {
 export function MultiSelect( { label, help, value, onChange, options } ) {
 	const [ open, setOpen ] = useState( false );
 	const wrapRef = useRef( null );
+	const caretRef = useRef( null );
 	const list = value || [];
 
 	function toggleValue( v ) {
@@ -516,6 +528,9 @@ export function MultiSelect( { label, help, value, onChange, options } ) {
 		}
 		function onKeyDown( e ) {
 			if ( 'Escape' === e.key ) {
+				if ( wrapRef.current.contains( e.target ) ) {
+					caretRef.current.focus();
+				}
 				setOpen( false );
 			}
 		}
@@ -530,12 +545,14 @@ export function MultiSelect( { label, help, value, onChange, options } ) {
 	return (
 		<Row label={ label } help={ help }>
 			<div className="shaped-cart-multi" ref={ wrapRef }>
+				{ /* A click anywhere opens it; the caret button is the keyboard way. */ }
 				<div
+					role="presentation"
 					className={ 'shaped-cart-multi__field' + ( open ? ' is-open' : '' ) }
-					onClick={ () => setOpen( ! open ) }
+					onClick={ ( e ) => ! e.target.closest( 'button' ) && setOpen( ! open ) }
 				>
 					<div className="shaped-cart-multi__tokens">
-						{ ! list.length && <span className="shaped-cart-multi__placeholder">Select…</span> }
+						{ ! list.length && <span className="shaped-cart-multi__placeholder">{ __( 'Select…', 'reno-cart' ) }</span> }
 						{ options
 							.filter( ( o ) => list.includes( o.value ) )
 							.map( ( o ) => (
@@ -543,7 +560,8 @@ export function MultiSelect( { label, help, value, onChange, options } ) {
 									{ o.label }
 									<button
 										type="button"
-										aria-label={ 'Remove ' + o.label }
+										/* translators: %s: page or device name, e.g. Checkout. */
+										aria-label={ sprintf( __( 'Remove %s', 'reno-cart' ), o.label ) }
 										onClick={ ( e ) => {
 											e.stopPropagation();
 											toggleValue( o.value );
@@ -556,25 +574,34 @@ export function MultiSelect( { label, help, value, onChange, options } ) {
 								</span>
 							) ) }
 					</div>
-					<span className={ 'shaped-cart-multi__caret' + ( open ? ' is-open' : '' ) }>
+					<button
+						ref={ caretRef }
+						type="button"
+						className={ 'shaped-cart-multi__caret' + ( open ? ' is-open' : '' ) }
+						aria-label={ label }
+						aria-expanded={ open }
+						onClick={ () => setOpen( ! open ) }
+					>
 						<svg width="12" height="12" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round">
 							<path d="M2 3.75 5 6.75 8 3.75" />
 						</svg>
-					</span>
+					</button>
 				</div>
 				{ open && (
 					<div className="shaped-cart-multi__panel">
 						{ options.map( ( opt ) => {
 							const on = list.includes( opt.value );
 							return (
-								<div
+								<button
+									type="button"
 									key={ opt.value }
 									className={ 'shaped-cart-multi__option' + ( on ? ' is-on' : '' ) }
+									aria-pressed={ on }
 									onClick={ () => toggleValue( opt.value ) }
 								>
-									<span className="shaped-cart-multi__box">{ on ? '✓' : '' }</span>
+									<span className="shaped-cart-multi__box" aria-hidden="true">{ on ? '✓' : '' }</span>
 									{ opt.label }
-								</div>
+								</button>
 							);
 						} ) }
 					</div>
@@ -584,10 +611,19 @@ export function MultiSelect( { label, help, value, onChange, options } ) {
 	);
 }
 
-export function IconPicker( { label, help, value, onChange, icons } ) {
+export function IconPicker( { label, help, value, onChange, icons, allowNone } ) {
 	return (
 		<Row label={ label } help={ help }>
 			<div className="shaped-cart-icons">
+				{ allowNone && (
+					<button
+						type="button"
+						className={ 'shaped-cart-icons__item is-text' + ( 'none' === value ? ' is-active' : '' ) }
+						onClick={ () => onChange( 'none' ) }
+					>
+						{ __( 'None', 'reno-cart' ) }
+					</button>
+				) }
 				{ ( icons || [] ).map( ( icon ) => (
 					<button
 						key={ icon.value }
@@ -601,6 +637,67 @@ export function IconPicker( { label, help, value, onChange, icons } ) {
 				) ) }
 			</div>
 		</Row>
+	);
+}
+
+/**
+ * A picker of thumbnail cards (cart style, and later item layout, quantity
+ * style and floating cart style): a radio group, so arrow keys move the
+ * choice and only the chosen card is in the tab order. Full width, without a
+ * label column, as in the design.
+ *
+ * @param {Object}   props
+ * @param {string}   props.label    Group name for assistive tech.
+ * @param {string}   props.value    Chosen value.
+ * @param {Function} props.onChange Called with the new value.
+ * @param {Array}    props.options  [{ value, label, thumb }], thumb an element.
+ */
+export function ChoiceCards( { label, value, onChange, options } ) {
+	const refs = useRef( [] );
+	const chosen = Math.max( 0, options.findIndex( ( o ) => o.value === value ) );
+
+	function onKeyDown( e, i ) {
+		const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[ e.key ];
+		let next = null;
+		if ( step ) {
+			next = ( i + step + options.length ) % options.length;
+		} else if ( 'Home' === e.key ) {
+			next = 0;
+		} else if ( 'End' === e.key ) {
+			next = options.length - 1;
+		}
+		if ( null === next ) {
+			return;
+		}
+		e.preventDefault();
+		onChange( options[ next ].value );
+		if ( refs.current[ next ] ) {
+			refs.current[ next ].focus();
+		}
+	}
+
+	return (
+		<div className="shaped-cart-choices" role="radiogroup" aria-label={ label }>
+			{ options.map( ( o, i ) => {
+				const on = o.value === value;
+				return (
+					<button
+						key={ o.value }
+						ref={ ( el ) => ( refs.current[ i ] = el ) }
+						type="button"
+						role="radio"
+						aria-checked={ on }
+						tabIndex={ i === chosen ? 0 : -1 }
+						className={ 'shaped-cart-choices__item' + ( on ? ' is-active' : '' ) }
+						onClick={ () => ! on && onChange( o.value ) }
+						onKeyDown={ ( e ) => onKeyDown( e, i ) }
+					>
+						<span className="shaped-cart-choices__thumb" aria-hidden="true">{ o.thumb }</span>
+						<span className="shaped-cart-choices__name">{ o.label }</span>
+					</button>
+				);
+			} ) }
+		</div>
 	);
 }
 

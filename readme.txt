@@ -5,8 +5,8 @@ Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 8.0
-WC tested up to: 11.3
-Stable tag: 0.4.1
+WC tested up to: 11.4
+Stable tag: 1.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,9 +50,21 @@ Most WooCommerce side carts look alike until you install them — then the frict
 
 **Popup Cart** — Want the cart as a modal or centre popup instead of off to the side? Turn on the popup cart and it opens as a focused overlay in the middle of the screen — the same fast, instant experience, in a layout that puts the cart at the centre of attention.
 
+**Cart Styles** — Start from Classic, Midnight (a dark cart) or Neo-brutal (bold borders and hard shadows) in one click, then fine-tune any color.
+
+**Seven Item Layouts** — Show cart items as Classic rows, Cards, Large images, an Equation ("2 × $24.00 = $48.00"), a Qty badge on the image, a Side remove button or an Editorial look. Set the product image size, shorten long product names, and tuck variation and custom details behind a "Details" link.
+
+**Seven Quantity Styles** — Bordered, Pill, Round buttons, Accent plus, Dropdown, Square buttons or Badge expand. Every style stops at the stock limit.
+
+**Change Variations in the Cart** — In the Qty badge layout, shoppers switch a product's color or size right in the cart, and see the stock and price as they pick.
+
 **Auto-Open Cart on Add to Cart** — Open the side cart the moment a product is added, so shoppers get instant confirmation and a clear path to checkout. Prefer a quieter add-to-cart? Turn it off and the drawer stays put until they’re ready.
 
 **Floating Cart Button With Count Badge** — A cart bubble stays pinned in any corner or mid-edge with a live count badge, so the cart is always one tap away. Fine-tune its offsets, hide it when the cart is empty, keep it off specific pages, and choose which devices see it.
+
+**Six Floating Cart Styles** — Classic circle, Total pill, Side tab, Card, Product stack or Bottom capsule, with the item count, the cart total and a border of your choice.
+
+**Fly to Cart Animation** — When the drawer stays closed on add, the product image flies into the floating cart, which then pulses.
 
 **Menu Cart Trigger & Shortcode** — Add a cart icon straight into any navigation menu, complete with a count badge and an optional running total. Need it somewhere else? Drop the [shaped_cart_menu] shortcode anywhere on your site.
 
@@ -60,13 +72,13 @@ Most WooCommerce side carts look alike until you install them — then the frict
 
 **Low-Stock Urgency Badge** — Add a badge that appears once stock drops to a threshold you set — an "Only 3 left" nudge that turns hesitation into a purchase, shown only on products that track stock.
 
-**Free Shipping Progress Bar** — Show shoppers exactly how much more to spend for free shipping — "Spend $12 more to get free shipping" — with a progress bar that fills as they add to the cart, then switches to "Free shipping unlocked" once they get there. The goal comes straight from your WooCommerce shipping settings, so it always matches checkout, for every shipping zone and with coupons taken into account. Place it under the cart header or under the subtotal, and set your own wording, colours, and bar height.
+**Free Shipping Progress Bar** — Show shoppers exactly how much more to spend for free shipping — "Spend $12 more to get free shipping" — with a progress bar that fills as they add to the cart, then switches to "Free shipping unlocked" once they get there. The goal comes straight from your WooCommerce shipping settings, so it always matches checkout, for every shipping zone and with coupons taken into account. Place it under the cart header or under the subtotal, and set your own wording, colours, and bar height. A progress ring around the floating cart shows the same progress, with a short tooltip after each add.
 
 **Quantity Stepper with Undo** — Shoppers adjust quantities with a stepper or type a number directly, and if they remove something by mistake, a brief undo window lets them put it right — no frustration, no lost sale. Selling one-of-a-kind items? Turn the stepper off.
 
 **Built-In Coupon Field** — Let shoppers apply discount codes without leaving the cart. Show the field open or tuck it into a collapsible link to save space, and word the heading, placeholder, and button however you like.
 
-**Cart Summary Controls** — Show the subtotal, a shipping line, and the total — as a plain price, or a price paired with everything the shopper saved. Add a Summary Note under the total to set expectations before checkout.
+**Cart Summary Controls** — Show the subtotal, a shipping line, and the total — as a plain price, or with "You save $18.00" beside it, counting sale prices and coupons. Add a Summary Note under the total to set expectations before checkout.
 
 **Checkout, Continue Shopping & View Cart** — A prominent checkout button carries shoppers straight to your WooCommerce checkout, with the cart total on it if you want. Optional Continue shopping and View cart buttons give browsers an easy way back — each with its own label and behaviour.
 
@@ -100,9 +112,9 @@ The bar stays hidden when there is nothing true to show: the shopper's zone has 
 
 = Does ShapedCart work with page caching plugins? =
 
-Yes. While a shopper's cart has items, ShapedCart tells caching plugins not to store the page, and the cart checks the shopper's real cart when a page loads. So every shopper sees their own cart, even on cached pages. Most caching plugins, including WP Rocket, LiteSpeed Cache, Breeze, W3 Total Cache and WP Super Cache, respect this automatically.
+Yes. While a shopper's cart has items or an applied coupon, ShapedCart tells caching plugins not to store the page, and the cart checks the shopper's real cart when a page loads. So every shopper sees their own cart, even on cached pages. Most caching plugins, including WP Rocket, LiteSpeed Cache, Breeze, W3 Total Cache and WP Super Cache, respect this automatically.
 
-If your cache is set to ignore no-cache headers (for example, a Cloudflare "Cache Everything" rule with an Edge Cache TTL override), make it bypass the cache when the `woocommerce_items_in_cart` cookie is present. Otherwise a page showing one shopper's cart could be stored and served to other visitors. Purge the cache after changing this setting.
+If your cache is set to ignore no-cache headers (for example, a Cloudflare "Cache Everything" rule with an Edge Cache TTL override), make it bypass the cache when either of these cookies is present: `woocommerce_items_in_cart`, or one whose name starts with `wp_woocommerce_session_`. The first isn't enough on its own, because WooCommerce removes it when the cart is emptied. Otherwise a page showing one shopper's cart could be stored and served to other visitors. Purge the cache after changing this setting.
 
 
 == Screenshots ==
@@ -117,6 +129,29 @@ If your cache is set to ignore no-cache headers (for example, a Cloudflare "Cach
 
 
 == Changelog ==
+
+= Version 1.0.0 - Dec 29, 2026 =
+* New: Cart Styles: start from Classic, Midnight (dark) or Neo-brutal in one click, then fine-tune any color.
+* New: Seven item layouts, plus Product Image Size, Product Name Word Limit and Collapse Item Details.
+* New: Seven quantity styles, from the classic stepper to Dropdown and Badge expand.
+* New: Shoppers can change a product's color, size or other variation right in the cart (Qty badge layout).
+* New: Six floating cart styles, including Total pill, Side tab and Bottom capsule, with the cart total and a border.
+* New: Fly to Cart: the product image flies into the floating cart when the drawer stays closed.
+* New: Free shipping progress ring and tooltip on the floating cart, and a background color for the free shipping bar.
+* New: Price with Savings shows "You save $X" beside the total, counting sale prices and coupons. It replaces "Total with savings" and its crossed-out total.
+* New: A None option for the heading and floating cart icons.
+* Improved: Item thumbnails are 56px instead of 64px. Set Product Image Size to 64 to keep the old size.
+* Improved: Continue Shopping and View Cart buttons are white with a border instead of light grey.
+* Improved: Variation attributes show one per line.
+* Improved: The quantity + button stops at the stock or purchase limit.
+* Improved: The applied coupon uses the savings color, and the floating cart's count badge has a white ring.
+* Improved: In the Classic layout, item names, prices and savings text are slightly smaller. The Total row is larger, with a line above it, and the floating cart icon is smaller.
+* Improved: Clearer admin labels and help texts, and Reset All Settings asks in a dialog.
+* Fixed: With prices shown including tax, the subtotal, menu cart total and coupon rows now include tax after the cart updates, and the "(incl. tax)" labels stay.
+* Fixed: The quantity field no longer shows a faint inset shadow on Storefront and Astra.
+* Fixed: On right-to-left sites, the coupon discount shows its minus sign before the amount.
+* Fixed: The Hide on and Device Visibility pickers now work with the keyboard.
+* Fixed: Security: after a shopper applied a coupon and emptied the cart, the coupon code stayed in the page source, where a page cache could store it and serve it to other visitors. Clear your page cache after updating.
 
 = Version 0.4.1 - Dec 7, 2026 =
 * Fix: Security: a coupon code containing quote characters could add markup to the cart drawer when the cart updated without a page reload.
@@ -154,3 +189,8 @@ If your cache is set to ignore no-cache headers (for example, a Cloudflare "Cach
 
 = Version 0.1.0 – Sep 09, 2026 =
 * First Release
+
+== Upgrade Notice ==
+
+= 1.0.0 =
+Cart styles, item layouts, quantity and floating cart styles, Fly to Cart, a free shipping ring and Price with Savings. Your settings and colors carry over. Item thumbnails are now 56px, and the low stock badge is smaller and bolder. Quantity and coupon fields now use the field border color.

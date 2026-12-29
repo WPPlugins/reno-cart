@@ -54,13 +54,16 @@ class Assets {
 
 		wp_add_inline_style( 'shaped-cart-frontend', wp_strip_all_tags( $this->custom_properties_css( $s ) ) );
 
+		// wp-i18n: the item strings added in 1.0.0 use wp.i18n; the older
+		// ones still come from the inline config below.
 		wp_enqueue_script(
 			'shaped-cart-frontend',
 			SHAPED_CART_URL . 'assets/frontend/drawer.js',
-			array(),
+			array( 'wp-i18n' ),
 			SHAPED_CART_VERSION,
 			true
 		);
+		wp_set_script_translations( 'shaped-cart-frontend', 'reno-cart' );
 
 		wp_add_inline_script(
 			'shaped-cart-frontend',
@@ -69,13 +72,21 @@ class Assets {
 					'storeApiRoot'  => esc_url_raw( rest_url( 'wc/store/v1/' ) ),
 					'nonce'         => wp_create_nonce( 'wc_store_api' ),
 					'autoOpen'      => ! empty( $s['autoOpen'] ),
+					// Fly to cart runs only while the drawer doesn't open on
+					// an add: the opening drawer already confirms it.
+					'fly'           => ! empty( $s['bubbleEnable'] ) && ! empty( $s['bubbleFly'] ) && empty( $s['autoOpen'] ),
+					'flyDuration'   => 'normal' === $s['bubbleFlySpeed'] ? 800 : 550,
 					'showVariation' => ! empty( $s['prodShowVariation'] ),
 					'showItemData'  => ! empty( $s['prodShowItemData'] ),
 					'showQty'       => ! empty( $s['prodShowQty'] ),
+					'layout'        => $s['prodLayout'],
+					'qtyStyle'      => $s['qtyStyle'],
+					'nameWords'     => (int) $s['prodNameWords'],
+					'collapse'      => ! empty( $s['prodCollapseDetails'] ),
 					'showRegular'   => ! empty( $s['showRegular'] ),
 					'prodSavings'   => ! empty( $s['prodSavings'] ),
 					'savingsText'   => $s['savingsText'],
-					'totalStyle'    => $s['totalStyle'],
+					'savingsLabel'  => $s['savingsLabel'],
 					'showShipping'  => ! empty( $s['showShipping'] ),
 					'shippingLabel' => $s['shippingLabel'],
 					// Already reduced to emphasis tags by the inline_html
@@ -83,7 +94,19 @@ class Assets {
 					'freeShipping'  => array(
 						'text'        => $s['freeShippingText'],
 						'reachedText' => $s['freeShippingReachedText'],
+						'tipText'     => $s['freeShippingRingTipText'],
 					),
+					// WooCommerce's own placeholder image, for an item without
+					// one: the same markup the server prints for it.
+					'placeholder'   => wp_kses( wc_placeholder_img( 'thumbnail' ), Drawer_Renderer::html_allowlist() ),
+					// The same image as a URL, for the Product stack's
+					// thumbnails (Triggers::stack_thumbs()).
+					'noImageSrc'    => wc_placeholder_img_src( 'woocommerce_thumbnail' ),
+					// The Store API's totals are always without tax, while
+					// WC_Cart::get_cart_subtotal() follows the tax display and
+					// adds a "(incl. tax)" / "(ex. tax)" label; drawer.js adds
+					// both the same way (paintTotals()).
+					'subtotalTax'   => $this->subtotal_tax_display(),
 					'undoWindow'    => 0,
 					'i18n'          => array(
 						'itemAdded'        => __( '{name} added to your cart.', 'reno-cart' ),
@@ -107,6 +130,50 @@ class Assets {
 			) . ';',
 			'before'
 		);
+	}
+
+	/**
+	 * How drawer.js shows the subtotal, to match WC_Cart::get_cart_subtotal():
+	 * with tax or without, and the label it adds while the cart has tax.
+	 *
+	 * @return array{withTax: bool, label: string}
+	 */
+	private function subtotal_tax_display() {
+		$with_tax = WC()->cart && WC()->cart->display_prices_including_tax();
+		$label    = '';
+		if ( $with_tax && ! wc_prices_include_tax() ) {
+			$label = WC()->countries->inc_tax_or_vat();
+		} elseif ( ! $with_tax && wc_prices_include_tax() ) {
+			$label = WC()->countries->ex_tax_or_vat();
+		}
+
+		return array(
+			'withTax' => (bool) $with_tax,
+			'label'   => $label,
+		);
+	}
+
+	/**
+	 * The floating cart's radius as a length the wide styles and their inner
+	 * buttons can use. A percentage (the 50% default) means a share of the
+	 * Size, as it does on the square circle, but on a wide pill or capsule it
+	 * would draw an oval, and an inner button would take it from its own
+	 * size. So it becomes that share of the Size here.
+	 *
+	 * @param array $s Effective settings.
+	 * @return string
+	 */
+	private function bubble_radius( array $s ) {
+		$radius = (string) $s['bubbleRadius'];
+		if ( '%' !== substr( $radius, -1 ) ) {
+			return $radius;
+		}
+		$share = (float) $radius / 100;
+		$size  = (string) $s['bubbleSize'];
+		if ( 'px' === substr( $size, -2 ) ) {
+			return round( (float) $size * $share, 2 ) . 'px';
+		}
+		return 'calc(' . $size . ' * ' . $share . ')';
 	}
 
 	/**
@@ -146,9 +213,27 @@ class Assets {
 			'--shaped-cart-menu-badge'     => $s['menuCountBg'],
 			'--shaped-cart-menu-count'     => $s['menuCountColor'],
 			'--shaped-cart-menu-icon-size' => $s['menuIconSize'],
+			'--shaped-cart-fsb-bg'         => $s['freeShippingBg'],
 			'--shaped-cart-fsb-fill'       => $s['freeShippingFill'],
 			'--shaped-cart-fsb-track'      => $s['freeShippingTrack'],
 			'--shaped-cart-fsb-height'     => (int) $s['freeShippingHeight'] . 'px',
+			'--shaped-cart-stock-bg'       => $s['stockBg'],
+			'--shaped-cart-stock-text'     => $s['stockColor'],
+			'--shaped-cart-btn2-bg'        => $s['cartBtn2Bg'],
+			'--shaped-cart-btn2-text'      => $s['cartBtn2Color'],
+			'--shaped-cart-hdr-bg'         => $s['cartHdrBg'],
+			'--shaped-cart-hdr-text'       => $s['cartHdrText'],
+			'--shaped-cart-item-bg'        => $s['cartItemBg'],
+			'--shaped-cart-thumb'          => (int) $s['prodImgSize'] . 'px',
+		);
+
+		// Floating cart styles (1.0.0).
+		$vars += array(
+			'--shaped-cart-bubble-r'            => $this->bubble_radius( $s ),
+			'--shaped-cart-bubble-border-width' => (int) $s['bubbleBorderWidth'] . 'px',
+			'--shaped-cart-bubble-border'       => $s['bubbleBorderColor'],
+			'--shaped-cart-bubble-surface'      => $s['bubbleSurface'],
+			'--shaped-cart-bubble-surface-text' => $s['bubbleSurfaceText'],
 		);
 
 		$decls = array();

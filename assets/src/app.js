@@ -9,6 +9,7 @@ import SideCartScreen from './screens/side-cart';
 import UpsellsScreen from './screens/upsells';
 import SettingsScreen from './screens/settings';
 import Preview from './components/preview';
+import ConfirmDialog from './components/confirm-dialog';
 
 function isEqual( a, b ) {
 	return JSON.stringify( a ) === JSON.stringify( b );
@@ -92,11 +93,32 @@ function HelpMenu() {
 	);
 }
 
+/**
+ * The preview state to show after a field changes (set() in the design): an
+ * Empty State field shows the empty cart, any other field the cart with
+ * items. A free shipping field keeps "Goal reached" while it's showing, so
+ * editing the reached label doesn't hide it.
+ *
+ * @param {string} key     Setting key.
+ * @param {string} current Current preview state.
+ * @return {string} The preview state.
+ */
+function previewStateFor( key, current ) {
+	if ( /^empty/.test( key ) ) {
+		return 'empty';
+	}
+	if ( /^freeShipping/.test( key ) && 'reached' === current ) {
+		return 'reached';
+	}
+	return 'items';
+}
+
 export default function App() {
 	const [ loaded, setLoaded ] = useState( false );
 	const [ error, setError ] = useState( '' );
 	const [ values, setValues ] = useState( {} );
 	const [ saved, setSaved ] = useState( {} );
+	const [ defaults, setDefaults ] = useState( {} );
 	const [ icons, setIcons ] = useState( [] );
 	const [ pages, setPages ] = useState( [] );
 	const [ devices, setDevices ] = useState( [] );
@@ -105,6 +127,10 @@ export default function App() {
 	const [ cartStep, setCartStep ] = useState( 'drawer' );
 	const [ saving, setSaving ] = useState( false );
 	const [ toast, setToast ] = useState( '' );
+	const [ resetOpen, setResetOpen ] = useState( false );
+	const [ resetBusy, setResetBusy ] = useState( false );
+	const [ resetError, setResetError ] = useState( '' );
+	const resetOpener = useRef( null );
 	const [ previewOn, setPreviewOn ] = useState( true );
 	const [ previewDevice, setPreviewDevice ] = useState( 'desktop' );
 	const [ pvState, setPvState ] = useState( 'items' );
@@ -117,6 +143,7 @@ export default function App() {
 			.then( ( res ) => {
 				setValues( res.values );
 				setSaved( res.values );
+				setDefaults( res.defaults );
 				setIcons( res.icons );
 				setPages( res.pages );
 				setDevices( res.devices );
@@ -169,6 +196,14 @@ export default function App() {
 
 	const set = useCallback( ( key, value ) => {
 		setValues( ( prev ) => ( { ...prev, [ key ]: value } ) );
+		setPvState( ( prev ) => previewStateFor( key, prev ) );
+	}, [] );
+
+	// Several settings in one update: a cart style preset, or the border
+	// color that also sets the field border.
+	const setMany = useCallback( ( patch ) => {
+		setValues( ( prev ) => ( { ...prev, ...patch } ) );
+		setPvState( 'items' );
 	}, [] );
 
 	function save() {
@@ -185,16 +220,24 @@ export default function App() {
 			.finally( () => setSaving( false ) );
 	}
 
-	function reset() {
-		// eslint-disable-next-line no-alert -- a native confirm is sufficient for a rare, capability-gated, server-validated action; avoids building a bespoke modal for one button.
-		if ( ! window.confirm( __( 'Reset every ShapedCart setting to its default value? This cannot be undone.', 'reno-cart' ) ) ) {
-			return;
-		}
-		api.resetSettings().then( ( res ) => {
-			setValues( res.values );
-			setSaved( res.values );
-			setToast( __( 'Settings reset to defaults.', 'reno-cart' ) );
-		} );
+	function reset( e ) {
+		resetOpener.current = e && e.currentTarget;
+		setResetError( '' );
+		setResetOpen( true );
+	}
+
+	function doReset() {
+		setResetBusy( true );
+		setResetError( '' );
+		api.resetSettings()
+			.then( ( res ) => {
+				setValues( res.values );
+				setSaved( res.values );
+				setResetOpen( false );
+				setToast( __( 'Settings reset to defaults.', 'reno-cart' ) );
+			} )
+			.catch( () => setResetError( __( 'Couldn’t reset settings. Please try again.', 'reno-cart' ) ) )
+			.finally( () => setResetBusy( false ) );
 	}
 
 	if ( error ) {
@@ -280,7 +323,9 @@ export default function App() {
 					{ 'cart' === screen && (
 						<SideCartScreen
 							values={ values }
+							defaults={ defaults }
 							set={ set }
+							setMany={ setMany }
 							icons={ icons }
 							pages={ pages }
 							devices={ devices }
@@ -290,7 +335,7 @@ export default function App() {
 							notify={ setToast }
 						/>
 					) }
-					{ 'upsells' === screen && <UpsellsScreen values={ values } set={ set } /> }
+					{ 'upsells' === screen && <UpsellsScreen values={ values } defaults={ defaults } set={ set } /> }
 					{ 'settings' === screen && (
 						<SettingsScreen values={ values } set={ set } onReset={ reset } />
 					) }
@@ -310,6 +355,19 @@ export default function App() {
 				) }
 			</div>
 
+			{ resetOpen && (
+				<ConfirmDialog
+					title={ __( 'Reset all ShapedCart settings?', 'reno-cart' ) }
+					text={ __( 'Every setting returns to its default. This cannot be undone.', 'reno-cart' ) }
+					confirmLabel={ __( 'Yes, reset everything', 'reno-cart' ) }
+					busyLabel={ __( 'Resetting…', 'reno-cart' ) }
+					busy={ resetBusy }
+					error={ resetError }
+					onConfirm={ doReset }
+					onCancel={ () => setResetOpen( false ) }
+					returnFocus={ resetOpener.current }
+				/>
+			) }
 			{ toast && <div className="shaped-cart-admin__toast" role="status">{ toast }</div> }
 		</div>
 	);

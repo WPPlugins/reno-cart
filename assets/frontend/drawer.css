@@ -14,6 +14,15 @@
 .shaped-cart *{ box-sizing: border-box; }
 
 .shaped-cart{
+	/* Width of every drawer border and divider; the Neo-brutal style sets 2px. */
+	--shaped-cart-line-w: 1px;
+	/* Grey tints the design fixes per style (Midnight sets its own below):
+	   the Card and Equation item panel, and the Qty badge Edit panel. */
+	--shaped-cart-panel: #f5f6f8;
+	--shaped-cart-soft: #f7f8f9;
+	/* The tile behind item images in every layout but Classic. The design
+	   keeps it on Midnight too. */
+	--shaped-cart-thumb-bg: #eef1f5;
 	position: fixed;
 	inset: 0;
 	z-index: 100000;
@@ -83,7 +92,7 @@
 	justify-content: space-between;
 	gap: 12px;
 	padding: 18px 20px;
-	border-bottom: 1px solid var(--shaped-cart-border, #eef0f2);
+	border-bottom: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-border, #eef0f2);
 	flex: 0 0 auto;
 }
 .shaped-cart__header .shaped-cart__heading{
@@ -138,13 +147,20 @@
 	display: flex;
 	gap: 12px;
 	padding: 16px 0;
-	border-bottom: 1px solid var(--shaped-cart-border, #eef0f2);
+	border-bottom: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-border, #eef0f2);
 }
 .shaped-cart__item:last-child{ border-bottom: none; }
+/* Slots only some item layouts show. Every layout gets the same item markup
+   (Drawer_Renderer::render_item(), renderItem() in drawer.js); the layout
+   class on .shaped-cart__items-list turns these on where it uses them. */
+.shaped-cart .shaped-cart__item-qty-badge,
+.shaped-cart .shaped-cart__item-qty-text,
+.shaped-cart .shaped-cart__item-unit,
+.shaped-cart .shaped-cart__item-side-remove{ display: none; }
 .shaped-cart__item-media{ position: relative; flex: 0 0 auto; }
 .shaped-cart__item-media a{ display: block; }
 .shaped-cart__item-media img{
-	width: 64px; height: 64px; object-fit: cover; border-radius: var(--shaped-cart-radius, 8px);
+	width: var(--shaped-cart-thumb, 56px); height: var(--shaped-cart-thumb, 56px); object-fit: cover; border-radius: var(--shaped-cart-radius, 8px);
 }
 button.shaped-cart__item-remove{
 	position: absolute;
@@ -155,7 +171,7 @@ button.shaped-cart__item-remove{
 	padding: 0;
 	border: none;
 	border-radius: 50%;
-	background: #f0f0f1;
+	background: var(--shaped-cart-x-bg, #f0f0f1);
 	color: var(--shaped-cart-text-muted, #8c8f94);
 	display: flex;
 	align-items: center;
@@ -167,11 +183,14 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 .shaped-cart__item-title{
 	color: var(--shaped-cart-text, #141618);
 	font-weight: 600;
-	font-size: 16px;
+	font-size: 14px;
 	text-decoration: none;
 }
-.shaped-cart__item-meta{ font-size: 12.5px; color: var(--shaped-cart-text-muted, #8c8f94); }
-.shaped-cart__item-data{ display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; line-height: 1.45; }
+/* Variation rows (meta) and item data rows read as one list: "Key: value",
+   the key in the text color, the value muted. */
+.shaped-cart__item-meta,
+.shaped-cart__item-data{ display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.45; }
+.shaped-cart__item-meta-row,
 .shaped-cart__item-data-row{
 	display: -webkit-box;
 	-webkit-box-orient: vertical;
@@ -180,6 +199,7 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 	overflow-wrap: anywhere;
 	color: var(--shaped-cart-text-muted, #8c8f94);
 }
+.shaped-cart__item-meta-key,
 .shaped-cart__item-data-key{ color: var(--shaped-cart-text, #141618); }
 .shaped-cart__item-data-row a{ color: inherit; text-decoration: underline; }
 .shaped-cart__item-price{
@@ -188,24 +208,25 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 	flex-direction: column;
 	align-items: flex-end;
 	gap: 4px;
-	padding-top: 2px;
 	text-align: right;
 }
 .shaped-cart__item-price-row{ display: flex; align-items: baseline; gap: 6px; font-size: 14px; }
-.shaped-cart__item-price-current{ font-weight: 700; font-size: 15px; color: var(--shaped-cart-text, #141618); }
+.shaped-cart__item-price-current{ font-weight: 700; font-size: 14px; color: var(--shaped-cart-text, #141618); }
 .shaped-cart__item-price-regular{
 	text-decoration: line-through;
 	color: var(--shaped-cart-regular-color, #d94f2b);
-	font-size: 13px;
-}
-.shaped-cart__item-savings{ font-size: 12px; font-weight: 600; color: var(--shaped-cart-save-color, #2f8f4e); }
-.shaped-cart__item-stock{
 	font-size: 12px;
-	color: #8c3a1f;
-	background: #fdf0e8;
+}
+.shaped-cart__item-savings{ font-size: 11px; font-weight: 600; color: var(--shaped-cart-save-color, #2f8f4e); }
+.shaped-cart__item-stock{
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1.5;
+	color: var(--shaped-cart-stock-text, #8c3a1f);
+	background: var(--shaped-cart-stock-bg, #fdf0e8);
 	display: inline-block;
 	padding: 2px 8px;
-	border-radius: 10px;
+	border-radius: 4px;
 	width: fit-content;
 }
 .shaped-cart__item-controls{ display: flex; align-items: center; margin-top: 2px; }
@@ -213,7 +234,7 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 	display: flex;
 	align-items: center;
 	height: 24px;
-	border: 1px solid var(--shaped-cart-border, #eef0f2);
+	border: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #e3e5e8);
 	border-radius: var(--shaped-cart-radius, 8px);
 	overflow: hidden;
 }
@@ -240,10 +261,11 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 	margin: 0;
 	padding: 0;
 	border: none;
-	border-left: 1px solid var(--shaped-cart-border, #eef0f2);
-	border-right: 1px solid var(--shaped-cart-border, #eef0f2);
+	border-left: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #e3e5e8);
+	border-right: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #e3e5e8);
 	border-radius: 0;
 	background: transparent;
+	box-shadow: none; /* Storefront and Astra give number fields an inset shadow. */
 	color: var(--shaped-cart-text, #141618);
 	text-align: center;
 	font-size: 13px;
@@ -255,6 +277,626 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 	-webkit-appearance: none;
 	margin: 0;
 }
+
+/* Quantity styles (qtyStyle). The rules above are Bordered, the 0.4 look;
+   each other style overrides them. Every stepper keeps the number field,
+   styled as the design's plain number. Lines use --shaped-cart-line-w, so
+   Neo-brutal's are 2px. */
+.shaped-cart :is(.shaped-cart__qty--pill, .shaped-cart__qty--round, .shaped-cart__qty--accent, .shaped-cart__qty--square, .shaped-cart__qty--dropdown, .shaped-cart__qty--badge){
+	height: auto;
+	border: none;
+	border-radius: 0;
+	overflow: visible;
+}
+.shaped-cart :is(.shaped-cart__qty--pill, .shaped-cart__qty--round, .shaped-cart__qty--accent, .shaped-cart__qty--square, .shaped-cart__qty-stepper) .shaped-cart__qty-btn{
+	box-sizing: border-box;
+	min-height: 0;
+	border-radius: 0;
+	box-shadow: none;
+	font-size: 15px;
+	transition: background-color .18s ease, filter .18s ease;
+}
+.shaped-cart :is(.shaped-cart__qty--pill, .shaped-cart__qty--round, .shaped-cart__qty--accent, .shaped-cart__qty--square, .shaped-cart__qty-stepper) .shaped-cart__qty-input{
+	box-sizing: border-box;
+	border: none;
+	font-weight: 600;
+}
+.shaped-cart :is(.shaped-cart__qty--pill, .shaped-cart__qty--round, .shaped-cart__qty--square) .shaped-cart__qty-btn:hover:not(:disabled),
+.shaped-cart .shaped-cart__qty--accent [data-shaped-cart-qty-decrease]:hover:not(:disabled){ background-color: rgba(127, 127, 127, .14); }
+
+/* Pill: one rounded box. */
+.shaped-cart .shaped-cart__qty--pill{
+	box-sizing: border-box;
+	height: 30px;
+	padding: 0 3px;
+	border: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #dcdcde);
+	border-radius: 999px;
+}
+.shaped-cart .shaped-cart__qty--pill .shaped-cart__qty-btn{
+	width: 26px;
+	min-width: 26px;
+	height: 24px;
+	border-radius: 999px;
+	color: var(--shaped-cart-text-muted, #8c8f94);
+}
+.shaped-cart .shaped-cart__qty--pill .shaped-cart__qty-input{ width: 26px; }
+
+/* Round buttons and Accent plus: two separate 28px buttons. */
+.shaped-cart :is(.shaped-cart__qty--round, .shaped-cart__qty--accent){ gap: 8px; }
+.shaped-cart :is(.shaped-cart__qty--round, .shaped-cart__qty--accent) .shaped-cart__qty-btn{
+	width: 28px;
+	min-width: 28px;
+	height: 28px;
+	border: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #dcdcde);
+	border-radius: 50%;
+}
+.shaped-cart :is(.shaped-cart__qty--round, .shaped-cart__qty--accent) .shaped-cart__qty-input{ width: 16px; }
+.shaped-cart .shaped-cart__qty--accent .shaped-cart__qty-btn{ border-radius: 7px; }
+.shaped-cart .shaped-cart__qty--accent [data-shaped-cart-qty-increase]{
+	border-color: transparent;
+	background: var(--shaped-cart-accent, #1d7f5c);
+	color: var(--shaped-cart-accent-text, #ffffff);
+}
+.shaped-cart .shaped-cart__qty--accent [data-shaped-cart-qty-increase]:hover:not(:disabled){ filter: brightness(.92); }
+
+/* Square buttons: soft tinted buttons around a bordered number. */
+.shaped-cart .shaped-cart__qty--square{ gap: 4px; }
+.shaped-cart .shaped-cart__qty--square .shaped-cart__qty-btn{
+	width: 28px;
+	min-width: 28px;
+	height: 28px;
+	border-radius: 5px;
+	background: var(--shaped-cart-soft);
+}
+.shaped-cart .shaped-cart__qty--square .shaped-cart__qty-input{
+	width: 34px;
+	height: 28px;
+	border: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #dcdcde);
+	border-radius: 5px;
+}
+
+/* Dropdown: a select with its own chevron, so every theme draws it alike. */
+.shaped-cart .shaped-cart__qty--dropdown{ position: relative; width: fit-content; }
+.shaped-cart .shaped-cart__qty--dropdown .shaped-cart__qty-select{
+	box-sizing: border-box;
+	width: auto;
+	min-width: 0;
+	height: 30px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	padding-inline: 10px 28px;
+	border: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #dcdcde);
+	border-radius: var(--shaped-cart-radius, 8px);
+	background: var(--shaped-cart-bg, #ffffff);
+	box-shadow: none;
+	color: var(--shaped-cart-text, #141618);
+	font: inherit;
+	font-size: 13px;
+	line-height: normal;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+.shaped-cart .shaped-cart__qty--dropdown::after{
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 3px;
+	inset-inline-end: 12px;
+	width: 5px;
+	height: 5px;
+	margin-block: auto;
+	border-right: 1.5px solid var(--shaped-cart-text-muted, #8c8f94);
+	border-bottom: 1.5px solid var(--shaped-cart-text-muted, #8c8f94);
+	transform: rotate(45deg);
+	pointer-events: none;
+}
+.shaped-cart--style-midnight .shaped-cart__qty-select{ color-scheme: dark; }
+
+/* Badge expand: a "×2" chip; the stepper takes its place while open. */
+.shaped-cart .shaped-cart__qty-chip{
+	display: inline-flex;
+	align-items: center;
+	height: 28px;
+	min-height: 0;
+	margin: 0;
+	padding: 0 12px;
+	border: none;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--shaped-cart-accent, #1d7f5c) 12%, var(--shaped-cart-bg, #ffffff));
+	box-shadow: none;
+	color: var(--shaped-cart-accent, #1d7f5c);
+	font-size: 12.5px;
+	font-weight: 700;
+	line-height: 1;
+	text-transform: none;
+	cursor: pointer;
+}
+.shaped-cart .shaped-cart__qty-stepper{
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	height: 28px;
+	padding: 0 3px;
+	border-radius: 999px;
+	background: var(--shaped-cart-accent, #1d7f5c);
+	color: var(--shaped-cart-accent-text, #ffffff);
+	animation: shaped-cart-qty-in .18s ease-out;
+}
+.shaped-cart :is(.shaped-cart__qty-chip, .shaped-cart__qty-stepper)[hidden]{ display: none; }
+.shaped-cart .shaped-cart__qty-stepper .shaped-cart__qty-btn{
+	width: 24px;
+	min-width: 24px;
+	height: 22px;
+	border-radius: 999px;
+	color: inherit;
+}
+.shaped-cart .shaped-cart__qty-stepper .shaped-cart__qty-btn:hover:not(:disabled){ background-color: rgba(255, 255, 255, .18); }
+.shaped-cart .shaped-cart__qty-stepper .shaped-cart__qty-input{
+	width: 24px;
+	height: 22px;
+	color: inherit;
+	font-weight: 700;
+}
+.shaped-cart .shaped-cart__qty-stepper :focus-visible{
+	outline: 2px solid var(--shaped-cart-accent-text, #ffffff);
+	outline-offset: -2px;
+	border-radius: 999px;
+}
+@keyframes shaped-cart-qty-in{
+	from{ opacity: 0; transform: scale(.9); }
+	to{ opacity: 1; transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce){
+	.shaped-cart .shaped-cart__qty-stepper{ animation: none; }
+}
+
+/* Item details: variation and custom data in one wrapper, which "Collapse
+   item details" hides behind a toggle. */
+.shaped-cart__item-details{ display: flex; flex-direction: column; gap: 2px; }
+.shaped-cart__item-details[hidden]{ display: none; }
+.shaped-cart .shaped-cart__item-details-toggle{
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	width: fit-content;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--shaped-cart-text-muted, #8c8f94);
+	font: inherit;
+	font-size: 12.5px;
+	line-height: 1.4;
+	text-transform: none;
+	letter-spacing: normal;
+	cursor: pointer;
+}
+.shaped-cart .shaped-cart__item-details-toggle:hover{ color: var(--shaped-cart-text, #141618); }
+
+/* "Edit · Remove" under the name: the Qty badge and Editorial layouts show
+   them. */
+.shaped-cart .shaped-cart__item-links{ display: none; align-items: center; gap: 6px; font-size: 12.5px; }
+.shaped-cart .shaped-cart__item-links button{
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	border: none;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+	color: var(--shaped-cart-accent, #1f7a5a);
+	font: inherit;
+	font-size: 12.5px;
+	line-height: 1.4;
+	text-decoration: underline;
+	text-transform: none;
+	letter-spacing: normal;
+	cursor: pointer;
+}
+.shaped-cart__item-links-sep{ color: var(--shaped-cart-text-muted, #8c8f94); }
+
+/* Item layouts (the prodLayout setting, shaped-cart__items-list--{id}).
+   Classic is the flex row above. In every other layout the body is display:
+   contents, so its slots (title, details, stock, quantity, links) sit next
+   to the price and the image as items of the row itself:
+   - Card, Equation, Side remove and Editorial: a wrapping flex row. The
+     image is taken out of flow on the left (the row's start padding keeps
+     its room), so the slots run in lines beside it, and the quantity and
+     the price share the last line when they fit, else the price wraps under
+     it. Two empty line breaks, ::before and ::after, ordered between the
+     lines, keep the stock badge and that last line on lines of their own.
+   - Large image: the same wrapping row, under an image that fills it.
+   - Qty badge: a grid, the line total in a column of its own.
+   Spacing is margins, not gaps, so a slot an item doesn't print leaves no
+   gap behind.
+   A list without a layout class is Classic: a page cached before 1.0.0
+   prints the bare wrapper, and drawer.js never adds the class. The
+   :where() keeps the specificity these rules had. */
+.shaped-cart__items-list:not(.shaped-cart__items-list--classic):where([class*="shaped-cart__items-list--"]) .shaped-cart__item-body{ display: contents; }
+.shaped-cart__items-list:not(.shaped-cart__items-list--classic):where([class*="shaped-cart__items-list--"]) .shaped-cart__item-title{ line-height: 1.35; }
+.shaped-cart__items-list:not(.shaped-cart__items-list--classic):where([class*="shaped-cart__items-list--"]) .shaped-cart__item-details-toggle{ margin-top: 6px; }
+.shaped-cart__items-list:not(.shaped-cart__items-list--classic):where([class*="shaped-cart__items-list--"]) .shaped-cart__item-details{ margin-top: 5px; gap: 3px; }
+.shaped-cart__items-list:not(.shaped-cart__items-list--classic):where([class*="shaped-cart__items-list--"]) :is(.shaped-cart__item-meta, .shaped-cart__item-data){ gap: 3px; }
+.shaped-cart__items-list:not(.shaped-cart__items-list--classic):where([class*="shaped-cart__items-list--"]) .shaped-cart__item-stock{ margin-top: 4px; }
+.shaped-cart__items-list:not(.shaped-cart__items-list--classic):where([class*="shaped-cart__items-list--"]) .shaped-cart__item-price{ gap: 1px; line-height: 1.25; }
+/* The image on a tile, as the design draws it; the image is contained,
+   not cropped. */
+.shaped-cart__items-list:not(.shaped-cart__items-list--classic):where([class*="shaped-cart__items-list--"]) .shaped-cart__item-media img{
+	padding: 6px;
+	background: var(--shaped-cart-thumb-bg, #eef1f5);
+	object-fit: contain;
+	border-radius: 8px;
+}
+
+/* The wrapping row (Card, Equation, Side remove, Editorial, Large image).
+   --shaped-cart-item-py/px is the row's padding; Neo-brutal sets its own. */
+.shaped-cart__items-list--cards,
+.shaped-cart__items-list--equation{ --shaped-cart-item-py: 12px; --shaped-cart-item-px: 12px; }
+.shaped-cart__items-list--side{ --shaped-cart-item-py: 14px; --shaped-cart-item-px: 0px; }
+.shaped-cart__items-list--editorial{ --shaped-cart-item-py: 16px; --shaped-cart-item-px: 0px; }
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial) .shaped-cart__item{
+	--shaped-cart-item-gap: 12px;
+	--shaped-cart-item-end: 0px;
+	position: relative;
+	min-height: calc(var(--shaped-cart-thumb, 56px) + 2 * var(--shaped-cart-item-py));
+	padding: var(--shaped-cart-item-py) calc(var(--shaped-cart-item-px) + var(--shaped-cart-item-end));
+	padding-inline-start: calc(var(--shaped-cart-item-px) + var(--shaped-cart-thumb, 56px) + var(--shaped-cart-item-gap));
+}
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial, .shaped-cart__items-list--large) .shaped-cart__item{
+	flex-wrap: wrap;
+	align-items: center;
+	align-content: flex-start;
+	gap: 0;
+}
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial, .shaped-cart__items-list--large) .shaped-cart__item::before,
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial, .shaped-cart__items-list--large) .shaped-cart__item::after{ content: ""; flex: 0 0 100%; }
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial, .shaped-cart__items-list--large) .shaped-cart__item::before,
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial, .shaped-cart__items-list--large) .shaped-cart__item-stock{ order: 1; }
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial, .shaped-cart__items-list--large) .shaped-cart__item::after{ order: 2; }
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial, .shaped-cart__items-list--large) :is(.shaped-cart__item-controls, .shaped-cart__item-qty-text, .shaped-cart__item-links, .shaped-cart__item-price){ order: 3; }
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial, .shaped-cart__items-list--large) :is(.shaped-cart__item-title, .shaped-cart__item-details-toggle, .shaped-cart__item-details){ flex: 0 0 100%; min-width: 0; }
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial, .shaped-cart__items-list--large) .shaped-cart__item-details-toggle{ max-width: fit-content; }
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial) .shaped-cart__item-media{ display: contents; }
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial) .shaped-cart__item-media > :is(a, img){
+	position: absolute;
+	top: var(--shaped-cart-item-py);
+	inset-inline-start: var(--shaped-cart-item-px);
+}
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial) .shaped-cart__item-media img{ display: block; }
+
+/* A price block that runs in a line: regular and current price, then the
+   savings wrapping under them. Long amounts wrap too, clear of the remove
+   button's column. */
+.shaped-cart :is(.shaped-cart__items-list--equation, .shaped-cart__items-list--side) .shaped-cart__item-price{
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: flex-start;
+	column-gap: 7px;
+	row-gap: 2px;
+	max-width: 100%;
+	text-align: start;
+}
+.shaped-cart :is(.shaped-cart__items-list--equation, .shaped-cart__items-list--side) .shaped-cart__item-price-row{ flex-wrap: wrap; row-gap: 0; }
+.shaped-cart :is(.shaped-cart__items-list--equation, .shaped-cart__items-list--side) .shaped-cart__item-savings{ flex-basis: 100%; }
+
+/* Layouts with a remove button of their own drop the × on the image. */
+.shaped-cart :is(.shaped-cart__items-list--equation, .shaped-cart__items-list--qtybadge, .shaped-cart__items-list--side, .shaped-cart__items-list--editorial) .shaped-cart__item-remove{ display: none; }
+
+/* Equation and Side remove: the image and the remove button centered
+   on the row's height, the lines between them too. */
+.shaped-cart :is(.shaped-cart__items-list--equation, .shaped-cart__items-list--side) .shaped-cart__item{
+	--shaped-cart-item-end: 44px;
+	align-content: center;
+}
+.shaped-cart :is(.shaped-cart__items-list--equation, .shaped-cart__items-list--side) .shaped-cart__item-media > :is(a, img){
+	top: 0;
+	bottom: 0;
+	height: var(--shaped-cart-thumb, 56px);
+	margin-block: auto;
+}
+.shaped-cart :is(.shaped-cart__items-list--equation, .shaped-cart__items-list--side) button.shaped-cart__item-side-remove{
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	inset-inline-end: var(--shaped-cart-item-px);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	margin: auto 0;
+	padding: 0;
+	border: none;
+	cursor: pointer;
+}
+
+/* Card and Equation: white cards on the panel tint. */
+.shaped-cart__body--items:has(> :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation)){
+	background: var(--shaped-cart-panel, #f5f6f8);
+}
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation) .shaped-cart__items{ padding: 2px 0; }
+.shaped-cart__items-list--cards .shaped-cart__item,
+.shaped-cart__items-list--equation .shaped-cart__item{
+	margin: 0 0 10px;
+	background: var(--shaped-cart-bg, #fff);
+	border: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-border, #eef0f2);
+	border-radius: 12px;
+	box-shadow: 0 1px 3px rgba(16, 24, 40, .05);
+}
+.shaped-cart__items-list--equation .shaped-cart__item{ box-shadow: 0 1px 4px rgba(16, 24, 40, .06); }
+.shaped-cart__items-list--cards .shaped-cart__item:last-child,
+.shaped-cart__items-list--equation .shaped-cart__item:last-child{ margin-bottom: 0; }
+
+/* Card: the × on the card's top right corner, room kept for it. */
+.shaped-cart .shaped-cart__items-list--cards .shaped-cart__item{ --shaped-cart-item-end: 20px; }
+.shaped-cart .shaped-cart__items-list--cards .shaped-cart__item-controls{ margin: 10px 0 0; margin-inline-end: 10px; }
+.shaped-cart .shaped-cart__items-list--cards .shaped-cart__item-price{ margin-top: 10px; margin-inline-start: auto; }
+.shaped-cart .shaped-cart__items-list--cards button.shaped-cart__item-remove{
+	top: 8px;
+	left: auto;
+	right: auto;
+	inset-inline-end: 8px;
+	width: 24px;
+	height: 24px;
+	background: transparent;
+}
+.shaped-cart :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--large) button.shaped-cart__item-remove:hover{
+	background: #fde8e8;
+	color: #c62828;
+}
+
+/* Large image: a two-column grid of square images. */
+.shaped-cart .shaped-cart__items-list--large .shaped-cart__items{
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px 14px;
+	padding: 12px 0;
+}
+.shaped-cart__items-list--large .shaped-cart__item,
+.shaped-cart__items-list--large .shaped-cart__item:last-child{
+	column-gap: 6px;
+	min-width: 0;
+	padding: 0;
+	border: none;
+}
+.shaped-cart .shaped-cart__items-list--large .shaped-cart__item-media{ flex: 0 0 100%; }
+.shaped-cart .shaped-cart__items-list--large .shaped-cart__item-title,
+.shaped-cart .shaped-cart__items-list--large .shaped-cart__item-stock,
+.shaped-cart .shaped-cart__items-list--large .shaped-cart__item-controls,
+.shaped-cart .shaped-cart__items-list--large .shaped-cart__item-price{ margin-top: 6px; }
+.shaped-cart .shaped-cart__items-list--large .shaped-cart__item-price{ margin-inline-start: auto; }
+.shaped-cart .shaped-cart__items-list--large .shaped-cart__item-media img{
+	width: 100%;
+	height: auto;
+	aspect-ratio: 1 / 1;
+	padding: 12px;
+	border-radius: 10px;
+}
+.shaped-cart .shaped-cart__items-list--large button.shaped-cart__item-remove{
+	top: 6px;
+	left: auto;
+	right: auto;
+	inset-inline-end: 6px;
+	width: 22px;
+	height: 22px;
+	background: #fff;
+	color: #50575e;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, .15);
+}
+
+/* Equation: "qty × $24.00 = $48.00" on a card; remove on the right. */
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-media img{
+	background: #fff;
+	border: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #dcdcde);
+}
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-title{ display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-controls,
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-qty-text,
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-price{ margin-top: 8px; }
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-controls{ margin-inline-end: 7px; }
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-qty-text{
+	display: inline;
+	margin-inline-end: 4px;
+	font-size: 13px;
+	color: var(--shaped-cart-text-muted, #8c8f94);
+}
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-controls ~ .shaped-cart__item-qty-text{ display: none; }
+/* With the quantity as text, the price stays on its line ("2 × $24.00 =
+   $48.00") and wraps inside itself instead. */
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item:not(:has(.shaped-cart__item-controls)) .shaped-cart__item-price{ flex: 1 1 0; min-width: 0; }
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item:not(:has(.shaped-cart__item-controls)) :is(.shaped-cart__item-qty-text, .shaped-cart__item-price){ align-self: baseline; }
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-unit{ display: inline; order: -1; font-size: 13px; color: var(--shaped-cart-text-muted, #8c8f94); }
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-side-remove{
+	border-radius: 50%;
+	background: transparent;
+	color: var(--shaped-cart-text, #141618);
+}
+.shaped-cart .shaped-cart__items-list--equation .shaped-cart__item-side-remove:hover{ background: #fde8e8; color: #c62828; }
+
+/* Qty badge: the quantity on the image's corner, "Edit · Remove" under the
+   name, and the line total on the right. "Edit" opens a panel drawer.js
+   builds around the quantity control. The panel also runs under the price
+   column: beside a sale price and its savings the name column alone is too
+   narrow for the variation selects (40px on a phone). The 1fr row takes
+   whatever the image or the price needs beyond the name lines, so the panel
+   starts below both and no gap opens between the name lines. */
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item{
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	grid-template-rows: auto auto auto auto auto 1fr auto;
+	grid-template-areas:
+		"media title price"
+		"media toggle price"
+		"media details price"
+		"media stock price"
+		"media links price"
+		"media . price"
+		"media panel panel";
+	gap: 0;
+	align-items: start;
+}
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item-media{ grid-area: media; margin-inline-end: 14px; }
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item-title{ grid-area: title; }
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item-details-toggle{ grid-area: toggle; }
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item-details{ grid-area: details; }
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item-stock{ grid-area: stock; }
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item-links{ grid-area: links; display: flex; margin-top: 6px; }
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item-edit-panel{ grid-area: panel; }
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item-price{ grid-area: price; margin-inline-start: 14px; }
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item-body > .shaped-cart__item-controls{ display: none; }
+.shaped-cart .shaped-cart__items-list--qtybadge .shaped-cart__item-qty-badge{
+	position: absolute;
+	top: -7px;
+	inset-inline-end: -7px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 20px;
+	height: 20px;
+	padding: 0 6px;
+	border-radius: 10px;
+	background: #5f6368;
+	color: #fff;
+	font-size: 11px;
+	font-weight: 700;
+	line-height: 1;
+	box-shadow: 0 0 0 2px var(--shaped-cart-bg, #fff);
+}
+.shaped-cart__item-edit-panel{
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-items: center;
+	gap: 10px 12px;
+	margin-top: 10px;
+	padding: 12px;
+	border-radius: 8px;
+	background: var(--shaped-cart-soft, #f7f8f9);
+}
+.shaped-cart .shaped-cart__item-edit-panel .shaped-cart__item-controls{ justify-self: start; margin: 0; }
+.shaped-cart__item-edit-label{ font-size: 12.5px; color: var(--shaped-cart-text-muted, #8c8f94); }
+.shaped-cart .shaped-cart__item-edit-done{
+	grid-column: 1 / -1;
+	height: 34px;
+	margin: 0;
+	padding: 0 12px;
+	border: none;
+	border-radius: var(--shaped-cart-radius, 8px);
+	background: var(--shaped-cart-accent, #1f7a5a);
+	color: var(--shaped-cart-accent-text, #fff);
+	font: inherit;
+	font-size: 13px;
+	font-weight: 700;
+	text-transform: none;
+	letter-spacing: normal;
+	cursor: pointer;
+}
+.shaped-cart .shaped-cart__item-edit-done:hover{ filter: brightness(.93); }
+/* Done waits: blocked by a stock note, or busy with the swap ("Updating…").
+   aria-disabled, not disabled, so focus stays on it. */
+.shaped-cart .shaped-cart__item-edit-done[aria-disabled="true"]{ opacity: .45; cursor: default; filter: none; }
+.shaped-cart .shaped-cart__item-edit-done[aria-busy="true"]{ opacity: .7; }
+
+/* Variation selects in the Edit panel (Qty badge): a label and a select per
+   attribute, the select drawn like the Dropdown quantity style. */
+.shaped-cart .shaped-cart__item-edit-select{ position: relative; display: block; min-width: 0; }
+.shaped-cart .shaped-cart__item-edit-select select{
+	box-sizing: border-box;
+	display: block;
+	width: 100%;
+	min-width: 0;
+	max-width: none;
+	height: 32px;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	padding-inline: 10px 28px;
+	border: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #dcdcde);
+	border-radius: var(--shaped-cart-radius, 8px);
+	background: var(--shaped-cart-bg, #ffffff);
+	box-shadow: none;
+	color: var(--shaped-cart-text, #141618);
+	font: inherit;
+	font-size: 13px;
+	line-height: normal;
+	text-overflow: ellipsis;
+	cursor: pointer;
+	-webkit-appearance: none;
+	appearance: none;
+}
+.shaped-cart .shaped-cart__item-edit-select select:disabled{ opacity: .6; cursor: default; }
+.shaped-cart .shaped-cart__item-edit-select::after{
+	content: "";
+	position: absolute;
+	top: 0;
+	bottom: 3px;
+	inset-inline-end: 12px;
+	width: 5px;
+	height: 5px;
+	margin-block: auto;
+	border-right: 1.5px solid var(--shaped-cart-text-muted, #8c8f94);
+	border-bottom: 1.5px solid var(--shaped-cart-text-muted, #8c8f94);
+	transform: rotate(45deg);
+	pointer-events: none;
+}
+.shaped-cart--style-midnight .shaped-cart__item-edit-select select{ color-scheme: dark; }
+/* Under the selects, across both columns: the loading line, the price of the
+   picked option, a stock note and an error (the last two on the low-stock
+   badge's tint, as the design). */
+.shaped-cart .shaped-cart__item-edit-msg{
+	grid-column: 1 / -1;
+	margin: 0;
+	font-size: 12.5px;
+	line-height: 1.4;
+	color: var(--shaped-cart-text-muted, #8c8f94);
+}
+.shaped-cart .shaped-cart__item-edit-msg[hidden]{ display: none; }
+.shaped-cart .shaped-cart__item-edit-msg .amount{ color: var(--shaped-cart-text, #141618); }
+.shaped-cart .shaped-cart__item-edit-msg:is(.is-note, .is-error){
+	padding: 8px 10px;
+	border-radius: 6px;
+	background: var(--shaped-cart-stock-bg, #fdf0e8);
+	color: var(--shaped-cart-stock-text, #8c3a1f);
+}
+
+/* Side remove: a red square remove button on the right of the row. */
+.shaped-cart .shaped-cart__items-list--side .shaped-cart__item-controls,
+.shaped-cart .shaped-cart__items-list--side .shaped-cart__item-price{ margin-top: 8px; }
+.shaped-cart .shaped-cart__items-list--side .shaped-cart__item-controls{ margin-inline-end: 12px; }
+.shaped-cart .shaped-cart__items-list--side .shaped-cart__item-side-remove{
+	border-radius: 8px;
+	background: #fdecea;
+	color: #c62828;
+}
+.shaped-cart .shaped-cart__items-list--side .shaped-cart__item-side-remove:hover{ background: #f9d3cf; }
+
+/* Editorial: a large square-cornered image, an uppercase name, the price
+   under it, and a "Remove" link beside the quantity. The price comes before
+   the stock badge here, so the lines are ordered. */
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item{ --shaped-cart-item-gap: 14px; }
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-media img{ padding: 10px; border-radius: 0; }
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-title{ font-weight: 500; text-transform: uppercase; letter-spacing: .02em; }
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-price{
+	order: 1;
+	flex: 0 0 100%;
+	margin-top: 6px;
+	align-items: flex-start;
+	text-align: start;
+}
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-stock{ order: 2; }
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-controls,
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-links{ margin-top: 10px; }
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-controls{ margin-inline-end: 14px; }
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-links{ display: flex; }
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-edit,
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-links-sep{ display: none; }
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-links button{ font-size: 13px; color: var(--shaped-cart-text, #141618); }
+.shaped-cart .shaped-cart__items-list--editorial .shaped-cart__item-links button:hover{ opacity: .7; }
 
 .shaped-cart__empty{ text-align: center; padding: 48px 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .shaped-cart__empty-icon{ display: flex; align-items: center; justify-content: center; color: var(--shaped-cart-text-muted, #8c8f94); }
@@ -279,7 +921,7 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 .shaped-cart__footer{
 	flex: 0 0 auto;
 	padding: 16px 20px 20px;
-	border-top: 1px solid var(--shaped-cart-border, #eef0f2);
+	border-top: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-border, #eef0f2);
 	display: flex;
 	flex-direction: column;
 	gap: 12px;
@@ -287,8 +929,19 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 .shaped-cart__footer[hidden]{ display: none; }
 .shaped-cart__row{ display: flex; align-items: center; justify-content: space-between; font-size: 14px; gap: 8px; }
 .shaped-cart__row--subtotal{ font-weight: 700; }
-.shaped-cart__row--total{ font-weight: 700; }
-.shaped-cart__row-price{ display: flex; align-items: baseline; gap: 6px; }
+.shaped-cart__row--total,
+.shaped-cart__row--total .shaped-cart__item-price-current{ font-size: 15px; font-weight: 700; }
+/* The line above Total, only with something to divide it from: alone, it
+   would double the footer's or the coupon's own border. */
+:is(.shaped-cart__row, .shaped-cart__fsb:not([hidden])) ~ .shaped-cart__row--total{
+	padding-top: 10px;
+	border-top: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #e3e5e8);
+}
+/* Price with Savings: the savings text before the total, or under it,
+   aligned to the end, when they don't fit on one line (RTL too). */
+.shaped-cart__total-amounts{ display: flex; flex-direction: row-reverse; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; min-width: 0; }
+.shaped-cart__savings{ font-size: 12px; font-weight: 600; color: var(--shaped-cart-save-color, #2f8f4e); text-align: end; }
+.shaped-cart__savings[hidden]{ display: none; }
 
 /* Discount row: a "Coupon" label + the applied code shown as a dashed
    pill chip, with the saved amount on the right — matching the design. */
@@ -298,8 +951,8 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 	display: inline-flex;
 	align-items: center;
 	gap: 6px;
-	border: 1px dashed #7ac77a;
-	background: #eefaee;
+	border: var(--shaped-cart-line-w, 1px) dashed color-mix(in srgb, var(--shaped-cart-save-color, #2f8f4e) 55%, var(--shaped-cart-bg, #fff));
+	background: color-mix(in srgb, var(--shaped-cart-save-color, #2f8f4e) 10%, var(--shaped-cart-bg, #fff));
 	border-radius: 14px;
 	padding: 3px 4px 3px 10px;
 	font-size: 12px;
@@ -311,8 +964,8 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 	padding: 0;
 	border: none;
 	border-radius: 50%;
-	background: #c3c4c7;
-	color: #fff;
+	background: color-mix(in srgb, var(--shaped-cart-save-color, #2f8f4e) 18%, var(--shaped-cart-bg, #fff));
+	color: var(--shaped-cart-save-color, #2f8f4e);
 	font-size: 11px;
 	line-height: 1;
 	cursor: pointer;
@@ -320,19 +973,24 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 	align-items: center;
 	justify-content: center;
 }
-.shaped-cart__discount-amount{ font-size: 14px; font-weight: 600; color: #43a047; }
+.shaped-cart__coupon-remove:hover{
+	background: var(--shaped-cart-save-color, #2f8f4e);
+	color: var(--shaped-cart-bg, #fff);
+}
+/* Left to right on RTL sites too, so the minus stays before the amount. */
+.shaped-cart__discount-amount{ direction: ltr; unicode-bidi: isolate; font-size: 14px; font-weight: 600; color: var(--shaped-cart-save-color, #2f8f4e); }
 .shaped-cart__note{ margin: 0; font-size: 12px; color: var(--shaped-cart-text-muted, #8c8f94); }
 
 /* Free shipping bar. "Under header" placement is its own strip between the
    header and the scrolling items; "Under subtotal" is one more block in the
    footer's column, running edge to edge so the reached tint does. Spacing,
    sizes and colors are measured from the design (true-scale screenshot). */
-.shaped-cart__fsb{ display: flex; flex-direction: column; gap: 14px; }
+.shaped-cart__fsb{ display: flex; flex-direction: column; gap: 14px; background: var(--shaped-cart-fsb-bg, transparent); }
 .shaped-cart__fsb[hidden]{ display: none; }
 .shaped-cart__fsb--header{
 	flex: 0 0 auto;
 	padding: 16px 20px 22px;
-	border-bottom: 1px solid var(--shaped-cart-border, #eef0f2);
+	border-bottom: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-border, #eef0f2);
 }
 .shaped-cart__fsb--subtotal{ margin: 0 -20px; padding: 10px 20px 18px; }
 .shaped-cart .shaped-cart__fsb-text{
@@ -381,7 +1039,7 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
    circle, a darker shade for the text, and a solid (unstriped) full bar.
    Browsers without color-mix() drop those declarations and keep the plain
    in-progress look, plus the check. */
-.shaped-cart__fsb.is-reached{ background: color-mix(in srgb, var(--shaped-cart-fsb-fill, #4a9d5b) 9%, transparent); }
+.shaped-cart__fsb.is-reached{ background: color-mix(in srgb, var(--shaped-cart-fsb-fill, #4a9d5b) 9%, var(--shaped-cart-fsb-bg, transparent)); }
 .shaped-cart__fsb.is-reached .shaped-cart__fsb-icon{
 	display: inline-flex;
 	align-items: center;
@@ -406,7 +1064,7 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 	flex-direction: column;
 	margin: 0 -20px;
 	padding: 0 20px 12px;
-	border-bottom: 1px solid var(--shaped-cart-border, #eef0f2);
+	border-bottom: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-border, #eef0f2);
 }
 .shaped-cart__coupon-toggle{
 	display: flex;
@@ -442,7 +1100,7 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 .shaped-cart__coupon-body .shaped-cart__coupon-form .shaped-cart__coupon-input{
 	flex: 1 1 auto;
 	height: 40px;
-	border: 1px solid var(--shaped-cart-border, #eef0f2);
+	border: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #e3e5e8);
 	border-radius: var(--shaped-cart-radius, 8px);
 	padding: 0 12px;
 	font-size: 13px;
@@ -465,7 +1123,7 @@ button.shaped-cart__item-remove:hover{ color: var(--shaped-cart-regular-color, #
 	cursor: pointer;
 	font-weight: 600;
 }
-.shaped-cart__coupon-error{ margin: 0; font-size: 12px; color: #b3261e; }
+.shaped-cart__coupon-error{ margin: 0; font-size: 12px; color: var(--shaped-cart-error, #b3261e); }
 
 .shaped-cart__actions{ display: flex; flex-direction: column; gap: 10px; }
 a.shaped-cart__checkout-btn{
@@ -490,15 +1148,96 @@ a.shaped-cart__checkout-btn{
 	min-width: 0;
 	height: 46px;
 	padding: 0 10px;
-	border: 1px solid var(--shaped-cart-field-border, #e3e5e8);
+	border: var(--shaped-cart-line-w, 1px) solid var(--shaped-cart-field-border, #e3e5e8);
 	border-radius: var(--shaped-cart-radius, 8px);
-	background: #f0f0f1;
-	color: var(--shaped-cart-text, #141618);
+	background: var(--shaped-cart-btn2-bg, #f0f0f1);
+	color: var(--shaped-cart-btn2-text, var(--shaped-cart-text, #141618));
 	font-size: 13px;
 	font-weight: 600;
 	cursor: pointer;
 	text-decoration: none;
 	text-align: center;
+}
+
+/* Cart styles (the cartStyle setting, shaped-cart--style-{id} on #shaped-cart).
+   Classic and Midnight differ only in the colors their preset writes into the
+   settings; Midnight just needs a light error red. Neo-brutal also changes
+   structure: a header bar, 2px lines and a frame, items as cards, and buttons
+   with a hard shadow. */
+.shaped-cart--style-midnight{
+	--shaped-cart-error: #f87171;
+	--shaped-cart-panel: rgba(255, 255, 255, .04);
+	--shaped-cart-soft: rgba(255, 255, 255, .06);
+}
+
+.shaped-cart.shaped-cart--style-neo{ --shaped-cart-line-w: 2px; }
+.shaped-cart--style-neo .shaped-cart__panel{
+	border: var(--shaped-cart-line-w) solid var(--shaped-cart-border, #eef0f2);
+}
+.shaped-cart--style-neo .shaped-cart__header{
+	background: var(--shaped-cart-hdr-bg, #a3e635);
+}
+.shaped-cart--style-neo .shaped-cart__header .shaped-cart__heading,
+.shaped-cart--style-neo .shaped-cart__header .shaped-cart__close{
+	color: var(--shaped-cart-hdr-text, #111111);
+}
+.shaped-cart--style-neo .shaped-cart__header .shaped-cart__close:hover{
+	background: color-mix(in srgb, var(--shaped-cart-hdr-text, #111111) 12%, transparent);
+}
+/* No :last-child here: it would beat the layouts' own padding, and the last
+   item's image would cover its name. */
+.shaped-cart--style-neo .shaped-cart__item{
+	margin: 0 0 10px;
+	padding: 12px;
+	background: var(--shaped-cart-item-bg, #fff);
+	border: var(--shaped-cart-line-w) solid var(--shaped-cart-border, #eef0f2);
+	border-radius: min(var(--shaped-cart-radius, 8px), 14px);
+	box-shadow: 3px 3px 0 var(--shaped-cart-border, #eef0f2);
+}
+.shaped-cart--style-neo .shaped-cart__item:first-child{ margin-top: 8px; }
+/* Every layout's row is a 12px padded card (the layouts read the padding
+   from these). */
+.shaped-cart--style-neo .shaped-cart__items-list{ --shaped-cart-item-py: 12px; --shaped-cart-item-px: 12px; }
+/* The card's padding and borders cost the item body 28px: at the mobile
+   width the quantity control no longer fits beside a sale price. */
+@media (max-width: 600px){
+	.shaped-cart--style-neo .shaped-cart__body--items{ padding-left: 12px; padding-right: 12px; }
+	.shaped-cart--style-neo .shaped-cart__item{ padding: 10px; gap: 10px; }
+	.shaped-cart--style-neo .shaped-cart__items-list{ --shaped-cart-item-py: 10px; --shaped-cart-item-px: 10px; }
+}
+.shaped-cart--style-neo .shaped-cart__item-media img{
+	border: var(--shaped-cart-line-w) solid var(--shaped-cart-border, #eef0f2);
+}
+/* Neo-brutal with the item layouts: every row is already a card, so no
+   panel tint; the Card layout keeps room for its corner ×; Large image items
+   stay unboxed and frame the image instead. */
+.shaped-cart--style-neo .shaped-cart__body--items:has(> :is(.shaped-cart__items-list--cards, .shaped-cart__items-list--equation)){
+	background: transparent;
+}
+.shaped-cart.shaped-cart--style-neo .shaped-cart__items-list:not(.shaped-cart__items-list--classic):where([class*="shaped-cart__items-list--"]) .shaped-cart__item-media img{
+	border: var(--shaped-cart-line-w) solid var(--shaped-cart-border, #eef0f2);
+	border-radius: min(var(--shaped-cart-radius, 8px), 10px);
+}
+.shaped-cart.shaped-cart--style-neo .shaped-cart__items-list--large .shaped-cart__item{
+	gap: 0 6px;
+	margin: 0;
+	padding: 0;
+	background: none;
+	border: none;
+	border-radius: 0;
+	box-shadow: none;
+}
+.shaped-cart.shaped-cart--style-neo .shaped-cart__items-list.shaped-cart__items-list--large .shaped-cart__item-media img{
+	border-radius: min(var(--shaped-cart-radius, 8px), 14px);
+	box-shadow: 3px 3px 0 var(--shaped-cart-border, #eef0f2);
+}
+.shaped-cart--style-neo a.shaped-cart__checkout-btn,
+.shaped-cart--style-neo .shaped-cart__continue,
+.shaped-cart--style-neo .shaped-cart__view-cart,
+.shaped-cart--style-neo .shaped-cart__coupon-form .shaped-cart__coupon-apply,
+.shaped-cart--style-neo .shaped-cart__empty .shaped-cart__empty-button{
+	border: var(--shaped-cart-line-w) solid var(--shaped-cart-border, #eef0f2);
+	box-shadow: 3px 3px 0 var(--shaped-cart-border, #eef0f2);
 }
 
 body.shaped-cart-locked{ overflow: hidden; }
@@ -509,12 +1248,13 @@ body.shaped-cart-locked .shaped-cart-bubble{ display: none; }
 .shaped-cart-bubble{
 	position: fixed;
 	z-index: 99999;
+	box-sizing: border-box;
 	width: var(--shaped-cart-bubble-size, 56px);
 	height: var(--shaped-cart-bubble-size, 56px);
 	border-radius: var(--shaped-cart-bubble-radius, 28px);
 	background: var(--shaped-cart-bubble-bg, #1f7a5a);
 	color: var(--shaped-cart-bubble-icon, #fff);
-	border: none;
+	border: var(--shaped-cart-bubble-border-width, 0px) solid var(--shaped-cart-bubble-border, #fff);
 	cursor: pointer;
 	display: flex;
 	align-items: center;
@@ -527,9 +1267,13 @@ body.shaped-cart-locked .shaped-cart-bubble{ display: none; }
 }
 .shaped-cart-bubble--br{ right: var(--shaped-cart-bubble-x, 24px); bottom: var(--shaped-cart-bubble-y, 24px); }
 .shaped-cart-bubble--bl{ left: var(--shaped-cart-bubble-x, 24px); bottom: var(--shaped-cart-bubble-y, 24px); }
-.shaped-cart-bubble--mr{ right: var(--shaped-cart-bubble-x, 24px); top: 50%; transform: translateY(-50%); }
-.shaped-cart-bubble--ml{ left: var(--shaped-cart-bubble-x, 24px); top: 50%; transform: translateY(-50%); }
-.shaped-cart-bubble__icon{ width: 55%; height: 55%; }
+/* Middle positions center with auto margins, not translateY(-50%): it
+   leaves `transform` free for the add-to-cart pulse, and a half-pixel
+   offset would blur the text of the tab and card styles. */
+.shaped-cart-bubble--mr{ right: var(--shaped-cart-bubble-x, 24px); top: 0; bottom: 0; margin-block: auto; }
+.shaped-cart-bubble--ml{ left: var(--shaped-cart-bubble-x, 24px); top: 0; bottom: 0; margin-block: auto; }
+.shaped-cart-bubble--bc{ left: 0; right: 0; bottom: var(--shaped-cart-bubble-y, 24px); margin-inline: auto; max-width: calc(100% - 24px); }
+.shaped-cart-bubble__icon{ width: calc(var(--shaped-cart-bubble-size, 56px) * .42); height: calc(var(--shaped-cart-bubble-size, 56px) * .42); flex: none; }
 .shaped-cart-bubble__count{
 	position: absolute;
 	top: -4px;
@@ -545,6 +1289,244 @@ body.shaped-cart-locked .shaped-cart-bubble{ display: none; }
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	/* The design's white ring, which sets the badge off the button. */
+	box-shadow: 0 0 0 2px #fff;
+}
+
+/* Free shipping ring and tooltip (1.0.0), 7px outside the button. */
+.shaped-cart-bubble__ring{
+	position: absolute;
+	inset: calc(-7px - var(--shaped-cart-bubble-border-width, 0px));
+	pointer-events: none;
+}
+.shaped-cart-bubble__ring[hidden]{ display: none; }
+.shaped-cart-bubble__ring svg{ display: block; width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
+.shaped-cart-bubble__ring circle{ r: calc(50% - 2px); fill: none; stroke-width: 4px; }
+.shaped-cart-bubble__ring-track{ stroke: var(--shaped-cart-fsb-track, #dddddd); }
+.shaped-cart-bubble__ring-fill{
+	stroke: var(--shaped-cart-fsb-fill, #4a9d5b);
+	stroke-linecap: round;
+	transition: stroke-dashoffset .6s cubic-bezier(.4,0,.2,1);
+}
+.shaped-cart-bubble__tip{
+	display: none;
+	position: absolute;
+	right: calc(-7px - var(--shaped-cart-bubble-border-width, 0px));
+	bottom: calc(100% + 15px + var(--shaped-cart-bubble-border-width, 0px));
+	z-index: 3;
+	padding: 5px 9px;
+	border-radius: 6px;
+	background: #141618;
+	color: #fff;
+	box-shadow: 0 4px 12px rgba(16,24,40,.18);
+	font-size: 12px;
+	font-weight: 500;
+	line-height: 1.3;
+	letter-spacing: normal;
+	text-transform: none;
+	white-space: nowrap;
+}
+.shaped-cart-bubble--bl .shaped-cart-bubble__tip,
+.shaped-cart-bubble--ml .shaped-cart-bubble__tip{
+	right: auto;
+	left: calc(-7px - var(--shaped-cart-bubble-border-width, 0px));
+}
+.shaped-cart-bubble.is-tip:not(.is-tip-off) .shaped-cart-bubble__tip:not([hidden]),
+.shaped-cart-bubble:focus-visible:not(.is-tip-off) .shaped-cart-bubble__tip:not([hidden]){ display: block; }
+@media (hover: hover){
+	.shaped-cart-bubble:hover:not(.is-tip-off) .shaped-cart-bubble__tip:not([hidden]){ display: block; }
+}
+@media (prefers-reduced-motion: no-preference){
+	.shaped-cart-bubble__tip{ animation: shaped-cart-tip-in .2s ease-out; }
+}
+@media (prefers-reduced-motion: reduce){
+	.shaped-cart-bubble__ring-fill{ transition: none; }
+}
+@keyframes shaped-cart-tip-in{
+	from{ opacity: 0; transform: translateY(4px); }
+}
+
+/* Floating cart styles other than the circle (1.0.0). They share the text
+   setup and the radius: at most half the height, so a wide style is a
+   rounded bar and never an oval, and 6px less on the buttons inside (the
+   design's inset). --shaped-cart-bubble-r is the radius as a length
+   (Assets::bubble_radius()), so the inner buttons don't take a percentage
+   from their own size.
+   A bubble without a style class (a page cached before 1.0.0) is the
+   circle. */
+.shaped-cart-bubble:not(.shaped-cart-bubble--style-circle):where([class*="shaped-cart-bubble--style-"]),
+.shaped-cart-bubble--with-total{
+	--shaped-cart-bubble-r-out: min(var(--shaped-cart-bubble-r, 28px), calc(var(--shaped-cart-bubble-size, 56px) / 2));
+	--shaped-cart-bubble-r-in: max(0px, calc(var(--shaped-cart-bubble-r-out) - 6px));
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.2;
+	letter-spacing: normal;
+	text-transform: none;
+	white-space: nowrap;
+}
+.shaped-cart-bubble :is(.shaped-cart-bubble__total, .shaped-cart-bubble__card-total, .shaped-cart-bubble__cap-total){ font-weight: 700; }
+
+/* Classic circle with the total: it widens into a pill. With icon None the
+   count sits in the middle. */
+.shaped-cart-bubble--with-total{
+	width: auto;
+	gap: 8px;
+	padding: 0 calc(var(--shaped-cart-bubble-size, 56px) / 3.4);
+	border-radius: var(--shaped-cart-bubble-r-out);
+}
+.shaped-cart-bubble__count-center{ font-size: 17px; font-weight: 700; line-height: 1; }
+
+/* Total pill: icon | "2 items" over the total. */
+.shaped-cart-bubble--style-pill{
+	width: auto;
+	gap: 10px;
+	padding-inline: 14px 18px;
+	border-radius: var(--shaped-cart-bubble-r-out);
+	box-shadow: 0 6px 18px rgba(16,24,40,.2);
+}
+.shaped-cart-bubble__divider{ flex: none; width: 1px; height: calc(var(--shaped-cart-bubble-size, 56px) * .4); background: currentColor; opacity: .35; }
+.shaped-cart-bubble__info{ display: flex; flex-direction: column; }
+.shaped-cart-bubble--style-pill .shaped-cart-bubble__items{ font-size: 11px; opacity: .85; }
+
+/* Side tab: flush to the edge, rounded on the inner side only, the text
+   running bottom to top. */
+.shaped-cart-bubble--style-tab{
+	flex-direction: column;
+	gap: 9px;
+	width: 40px;
+	height: fit-content;
+	padding: 14px 0;
+	box-shadow: 0 4px 14px rgba(16,24,40,.16);
+}
+.shaped-cart-bubble--style-tab.shaped-cart-bubble--mr{ right: 0; border-right: 0; border-radius: min(var(--shaped-cart-bubble-r, 28px), 16px) 0 0 min(var(--shaped-cart-bubble-r, 28px), 16px); }
+.shaped-cart-bubble--style-tab.shaped-cart-bubble--ml{ left: 0; border-left: 0; border-radius: 0 min(var(--shaped-cart-bubble-r, 28px), 16px) min(var(--shaped-cart-bubble-r, 28px), 16px) 0; }
+.shaped-cart-bubble--style-tab .shaped-cart-bubble__icon{ width: 18px; height: 18px; flex: none; }
+.shaped-cart-bubble__tab-text{ writing-mode: vertical-rl; transform: rotate(180deg); font-size: 12.5px; font-weight: 700; }
+
+/* Card: icon and "2 items" on the button color, the total below on its own
+   surface. */
+.shaped-cart-bubble--style-card{
+	flex-direction: column;
+	align-items: stretch;
+	width: 92px;
+	height: fit-content;
+	overflow: hidden;
+	border-radius: min(var(--shaped-cart-bubble-r, 28px), 24px);
+	background: var(--shaped-cart-bubble-surface, #fff);
+	box-shadow: 0 8px 24px rgba(16,24,40,.16);
+}
+.shaped-cart-bubble__card-top{
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 14px 8px 12px;
+	background: var(--shaped-cart-bubble-bg, #1f7a5a);
+	color: var(--shaped-cart-bubble-icon, #fff);
+}
+.shaped-cart-bubble--style-card .shaped-cart-bubble__icon{ width: 26px; height: 26px; flex: none; }
+.shaped-cart-bubble--style-card .shaped-cart-bubble__items{ font-weight: 600; }
+.shaped-cart-bubble__card-total{
+	padding: 8px 6px;
+	text-align: center;
+	font-size: 15px;
+	background: var(--shaped-cart-bubble-surface, #fff);
+	color: var(--shaped-cart-bubble-surface-text, #141618);
+}
+
+/* Product stack: overlapping round thumbnails, the total, an arrow. */
+.shaped-cart-bubble--style-stack{
+	width: auto;
+	gap: 10px;
+	padding-inline: 7px 6px;
+	border-radius: var(--shaped-cart-bubble-r-out);
+	background: var(--shaped-cart-bubble-surface, #fff);
+	color: var(--shaped-cart-bubble-surface-text, #141618);
+	box-shadow: 0 6px 18px rgba(16,24,40,.2);
+}
+.shaped-cart-bubble__thumbs{ display: flex; }
+.shaped-cart-bubble__thumbs:empty{ display: none; }
+.shaped-cart-bubble .shaped-cart-bubble__thumb,
+.shaped-cart-bubble__more{
+	position: relative;
+	flex: none;
+	box-sizing: border-box;
+	width: calc(var(--shaped-cart-bubble-size, 56px) - 16px);
+	height: calc(var(--shaped-cart-bubble-size, 56px) - 16px);
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: min(50%, var(--shaped-cart-bubble-r-in));
+	box-shadow: 0 0 0 2px var(--shaped-cart-bubble-surface, #fff);
+}
+.shaped-cart-bubble .shaped-cart-bubble__thumb{ object-fit: cover; background: var(--shaped-cart-bubble-surface, #fff); }
+.shaped-cart-bubble .shaped-cart-bubble__thumbs > * + *{ margin-inline-start: calc((var(--shaped-cart-bubble-size, 56px) - 16px) / -3); }
+.shaped-cart-bubble__more{
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: color-mix(in srgb, var(--shaped-cart-bubble-bg, #1f7a5a) 12%, var(--shaped-cart-bubble-surface, #fff));
+	color: var(--shaped-cart-bubble-bg, #1f7a5a);
+	font-size: max(10px, calc((var(--shaped-cart-bubble-size, 56px) - 16px) * .38));
+	font-weight: 700;
+}
+.shaped-cart-bubble__arrow{
+	display: flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: calc(var(--shaped-cart-bubble-size, 56px) - 12px);
+	height: calc(var(--shaped-cart-bubble-size, 56px) - 12px);
+	border-radius: min(50%, var(--shaped-cart-bubble-r-in));
+	background: var(--shaped-cart-bubble-bg, #1f7a5a);
+	color: var(--shaped-cart-bubble-icon, #fff);
+}
+.shaped-cart-bubble__arrow svg{ width: 16px; height: 16px; }
+
+/* Bottom capsule: "2 items · total" and a button, bottom center. */
+.shaped-cart-bubble--style-capsule{
+	width: fit-content;
+	gap: 12px;
+	padding-inline: 16px 6px;
+	border-radius: var(--shaped-cart-bubble-r-out);
+	background: var(--shaped-cart-bubble-surface, #fff);
+	color: var(--shaped-cart-bubble-surface-text, #141618);
+	box-shadow: 0 6px 18px rgba(16,24,40,.2);
+}
+.shaped-cart-bubble__cap-text{ min-width: 0; font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; }
+.shaped-cart-bubble__cap-btn{
+	display: flex;
+	flex: none;
+	align-items: center;
+	height: calc(var(--shaped-cart-bubble-size, 56px) - 12px);
+	padding: 0 14px;
+	border-radius: var(--shaped-cart-bubble-r-in);
+	background: var(--shaped-cart-bubble-bg, #1f7a5a);
+	color: var(--shaped-cart-bubble-icon, #fff);
+	font-size: 12.5px;
+	font-weight: 700;
+}
+
+/* Fly to cart (1.0.0): the product image flying into the floating cart.
+   drawer.js animates its three nested layers (X, Y and the image). */
+.shaped-cart-fly{ position: fixed; z-index: 2147483647; width: 64px; height: 64px; pointer-events: none; will-change: transform; }
+.shaped-cart-fly__y{ width: 100%; height: 100%; will-change: transform; }
+.shaped-cart-fly .shaped-cart-fly__img{
+	display: block;
+	box-sizing: border-box;
+	width: 100%;
+	height: 100%;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 10px;
+	object-fit: cover;
+	background: #eef1f5;
+	box-shadow: 0 10px 30px rgba(0,0,0,.18);
+	will-change: transform, opacity;
 }
 
 @media (min-width: 1025px){ .shaped-cart-hide-desktop{ display: none !important; } }

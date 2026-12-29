@@ -123,11 +123,17 @@ class Icons {
 	/**
 	 * Render an icon as an inline <svg> element.
 	 *
-	 * @param string $key       Icon key.
+	 * @param string $key       Icon key, or 'none'.
 	 * @param string $css_class Optional CSS class for the <svg> element.
-	 * @return string
+	 * @return string The markup; '' for 'none'.
 	 */
 	public static function svg( $key, $css_class = '' ) {
+		// 'none' is a real choice for the heading and bubble icons
+		// (Settings_Schema::ICON_KEYS_WITH_NONE), not an unknown key.
+		if ( 'none' === $key ) {
+			return '';
+		}
+
 		$paths     = self::paths();
 		$viewboxes = self::viewboxes();
 
